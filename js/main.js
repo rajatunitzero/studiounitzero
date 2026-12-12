@@ -223,7 +223,7 @@
   }
 
   /* ── studio door ──────────────────────────────────────────────────────
-     Desktop: type S-U-Z (no visible link). Touch (iPad / phone): double-tap
+     Desktop: type the word "studio" (no visible link). Touch (iPad / phone): double-tap
      the picture on the Contact page. One constant below sets the target. */
 
   var STUDIO_CONSOLE_URL = "https://studio.studiounitzero.in";
@@ -246,8 +246,8 @@
     var now = Date.now();
     if (now - seqAt > 1500) seq = "";
     seqAt = now;
-    seq = (seq + e.key.toLowerCase()).slice(-3);
-    if (seq === "suz") { seq = ""; openDoor(); }
+    seq = (seq + e.key.toLowerCase()).slice(-6);
+    if (seq === "studio") { seq = ""; openDoor(); }
   });
 
   var gate = document.querySelector("[data-gate]");
