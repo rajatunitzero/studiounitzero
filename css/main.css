@@ -1255,3 +1255,25 @@ body.fixed .banner__slide img { object-fit: cover; }
 .home-split .facade { align-self: stretch; }
 @media (max-width: 1000px) and (orientation: portrait) { body.fixed .banner { flex-basis: 30%; } .home-split { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; } }
 @media (max-width: 700px) { body.fixed .banner { flex-basis: 28%; } .home-split { grid-template-rows: minmax(0, 1fr) auto; } }
+
+/* home: bigger, readable banner (each photo links to Work); animation smaller and background-free */
+body.fixed .banner { flex: 0 0 clamp(220px, 60%, 640px); }
+.banner__slide a { display: block; height: 100%; }
+.banner .banner__ui { justify-content: space-between; align-items: flex-end; }
+.banner__cta { font-size: var(--step--1); letter-spacing: var(--tracking-wider); text-transform: uppercase; }
+.banner__view:hover .banner__cta { text-decoration: underline; text-underline-offset: 4px; }
+.home-split .facade__stage { background: none; border: 0; }
+html[data-theme="dark"] .home-split .facade__stage { background: none; }
+@media (max-width: 1000px) and (orientation: portrait) { body.fixed .banner { flex-basis: 38%; } }
+@media (max-width: 700px) { body.fixed .banner { flex-basis: 34%; } }
+
+/* home: larger banner, animation hard left, text to its right in fewer, longer lines */
+body.fixed .banner { flex: 0 0 clamp(240px, 68%, 720px); }
+.home-split { grid-template-columns: minmax(0, 27%) minmax(0, 1fr); gap: clamp(1rem, 2vw, 2rem); align-items: center; }
+.home-text .prose p { max-width: none; font-size: clamp(.8rem, .22vw + 1.15vh, .98rem); line-height: 1.5; }
+.home-text__title { font-size: clamp(1.3rem, 1.2vw + 1.1vh, 2.1rem); }
+.tw-off { color: transparent; }
+.tw-live .tw-on::after { content: ""; display: inline-block; width: 1px; height: 1em; margin-left: 2px; background: currentColor; vertical-align: -.12em; animation: twblink .7s steps(1) infinite; }
+@keyframes twblink { 50% { opacity: 0; } }
+@media (max-width: 1000px) and (orientation: portrait) { body.fixed .banner { flex-basis: 42%; } .home-split { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { body.fixed .banner { flex-basis: 38%; } }

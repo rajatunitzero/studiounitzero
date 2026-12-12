@@ -96,12 +96,13 @@
     paint(); schedule();
     document.addEventListener("visibilitychange", schedule);
 
-    var sx = null, sy = 0;
+    var sx = null, sy = 0, swiped = false;
+    cover.addEventListener("click", function (e) { if (swiped) { e.preventDefault(); e.stopPropagation(); } }, true);
     cover.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; dragging = true; });
     cover.addEventListener("pointerup", function (e) {
       if (sx === null) return;
       var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) { dx < 0 ? next() : prev(); schedule(); }
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) { swiped = true; setTimeout(function () { swiped = false; }, 350); dx < 0 ? next() : prev(); schedule(); }
     });
     cover.addEventListener("pointercancel", function () { sx = null; });
   }
