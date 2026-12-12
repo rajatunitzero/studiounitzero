@@ -83,7 +83,7 @@
   }
 }
 
-html { background: var(--paper); }
+html { background: var(--paper); color-scheme: light; }
 
 /* Night theme — set automatically from the visitor's local time (js/main.js) */
 html[data-theme="dark"] {

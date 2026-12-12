@@ -310,6 +310,18 @@
     box = { x: W * .06, y: (H - bh) / 2 + H * .01, w: bw, h: bh };
   };
 
+  /* scale and centre each drawing so that every stroke, tree and figure stays inside the canvas (nothing is cut at the edges) */
+  var fit = function (sk) {
+    if (!sk.ex) {
+      var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, add = function (p) { p.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); };
+      sk.st.forEach(function (s) { add(s.p); }); sk.fl.forEach(function (f) { add(f.p); });
+      sk.ex = { x0: x0, x1: x1, y0: y0, y1: y1 };
+    }
+    var e = sk.ex, pad = Math.max(8, Math.min(W, H) * .05), ew = Math.max(e.x1 - e.x0, .01), eh = Math.max(e.y1 - e.y0, .01);
+    var bw = Math.min((W - 2 * pad) / ew, (H - 2 * pad) / (eh * .66)), bh = bw * .66;
+    return { x: (W - ew * bw) / 2 - e.x0 * bw, y: (H - eh * bh) / 2 - e.y0 * bh, w: bw, h: bh };
+  };
+
   var line = function (pts, k) {
     var L = 0, i, d = []; for (i = 1; i < pts.length; i++) { d.push(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); L += d[i - 1]; }
     var want = L * k; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
@@ -325,9 +337,9 @@
     var D = 12, cyc = Math.floor(T / D), u = (T % D) / D, k = cyc % 6;
     if (!SK[k]) SK[k] = build(k);
     var sk = SK[k];
-    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    var dark = false;
     var ink = dark ? "236,235,230" : "30,34,40", acc = dark ? "134,166,238" : "42,74,150";
-    var R = rng(cyc + 7), b = box, px = Math.max(10, Math.min(12, W / 60));
+    var R = rng(cyc + 7), b = fit(sk), px = Math.max(10, Math.min(12, W / 60));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
 
     var draw = ease(clamp(u / .2)), pr = ease(clamp((u - .1) / .5)), col = ease(clamp((u - .5) / .18)), out = ease(clamp((u - .87) / .13));

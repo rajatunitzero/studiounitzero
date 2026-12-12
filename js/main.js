@@ -221,14 +221,9 @@
     });
   }
 
-  /* ── day / night theme (by the visitor's local time) ────────────────── */
+  /* ── theme: light only (the night theme was switched off) ───────────── */
 
-  var applyTheme = function () {
-    var h = new Date().getHours();
-    document.documentElement.setAttribute("data-theme", h >= 6 && h < 18 ? "light" : "dark");
-  };
-  applyTheme();
-  setInterval(applyTheme, 600000);
+  document.documentElement.setAttribute("data-theme", "light");
 
   /* ── header hides on scroll down, returns on scroll up ──────────────── */
 
