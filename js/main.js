@@ -51,59 +51,57 @@
      per-transition so it doesn't feel mechanical). Stays on the first
      frame with reduced motion, or if there's only one image. */
 
-  var cover = document.querySelector("[data-cover]");
+  var cover = document.querySelector("[data-banner]");
 
   if (cover) {
-    var frames = Array.prototype.slice.call(
-      cover.querySelectorAll(".home-cover__img")
-    );
-    var activeIndex = 0;
-    var timer = null;
+    var track = cover.querySelector("[data-banner-track]");
+    var slides = Array.prototype.slice.call(track.children);
+    var total = slides.length;
     var counter = cover.querySelector("[data-cover-n]");
     var bar = cover.querySelector("[data-cover-bar]");
+    var idx = 0, timer = null, dragging = false;
 
-    var pad = function (n) {
-      return (n < 10 ? "0" : "") + n;
+    slides.forEach(function (f) { var im = f.querySelector("img"); if (im) im.loading = "eager"; });
+    if (total > 1) track.appendChild(slides[0].cloneNode(true)); /* seamless loop */
+    track.querySelectorAll("img").forEach(function (im, i) { if (i === total) im.alt = ""; });
+
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    var paint = function () {
+      var n = ((idx % total) + total) % total;
+      if (counter) counter.textContent = pad(n + 1);
+      if (bar) bar.style.setProperty("--p", String((n + 1) / total));
     };
-
-    var go = function (next) {
-      next = (next + frames.length) % frames.length;
-      if (next === activeIndex) return;
-      var img = frames[next];
-      if (img.loading === "lazy") img.loading = "eager";
-      frames[activeIndex].classList.remove("is-active");
-      img.classList.add("is-active");
-      activeIndex = next;
-      if (counter) counter.textContent = pad(next + 1);
-      if (bar) bar.style.setProperty("--p", String((next + 1) / frames.length));
+    var moveTo = function (i, animate) {
+      track.style.transition = animate && !reduceMotion ? "transform .95s cubic-bezier(.22,.61,.36,1)" : "none";
+      track.style.transform = "translate3d(" + (-i * 100) + "%,0,0)";
+      idx = i; paint();
     };
-
-    var scheduleNext = function () {
+    var next = function () {
+      if (idx >= total) moveTo(0, false);
+      void track.offsetWidth;
+      moveTo(idx + 1, true);
+      if (idx === total) {
+        setTimeout(function () { if (idx === total) { moveTo(0, false); } }, 1000);
+      }
+    };
+    var prev = function () {
+      if (idx <= 0) { moveTo(total, false); void track.offsetWidth; }
+      moveTo(idx - 1, true);
+    };
+    var schedule = function () {
       clearTimeout(timer);
-      if (reduceMotion || frames.length < 2 || document.hidden) return;
-      timer = setTimeout(function () {
-        go(activeIndex + 1);
-        scheduleNext();
-      }, 3200 + Math.random() * 1200); // 3.2-4.4s
+      if (reduceMotion || total < 2 || document.hidden) return;
+      timer = setTimeout(function () { next(); schedule(); }, 3800);
     };
+    paint(); schedule();
+    document.addEventListener("visibilitychange", schedule);
 
-    if (bar) bar.style.setProperty("--p", String(1 / frames.length));
-    scheduleNext();
-    document.addEventListener("visibilitychange", scheduleNext);
-
-    /* swipe / drag to change slide (touch, pen and mouse) */
     var sx = null, sy = 0;
-    cover.addEventListener("pointerdown", function (e) {
-      sx = e.clientX; sy = e.clientY;
-    });
+    cover.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; dragging = true; });
     cover.addEventListener("pointerup", function (e) {
       if (sx === null) return;
-      var dx = e.clientX - sx, dy = e.clientY - sy;
-      sx = null;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        go(activeIndex + (dx < 0 ? 1 : -1));
-        scheduleNext();
-      }
+      var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) { dx < 0 ? next() : prev(); schedule(); }
     });
     cover.addEventListener("pointercancel", function () { sx = null; });
   }
@@ -222,6 +220,48 @@
     });
   }
 
+  /* ── day / night theme (by the visitor's local time) ────────────────── */
+
+  var applyTheme = function () {
+    var h = new Date().getHours();
+    document.documentElement.setAttribute("data-theme", h >= 6 && h < 18 ? "light" : "dark");
+  };
+  applyTheme();
+  setInterval(applyTheme, 600000);
+
+  /* ── header hides on scroll down, returns on scroll up ──────────────── */
+
+  if (header && !reduceMotion) {
+    var lastY = window.scrollY;
+    window.addEventListener("scroll", function () {
+      var y = window.scrollY, d = y - lastY;
+      if (Math.abs(d) < 6) return;
+      var open = nav && nav.classList.contains("is-open");
+      header.classList.toggle("is-hidden", d > 0 && y > 240 && !open);
+      lastY = y;
+    }, { passive: true });
+  }
+
+  /* ── soft page transitions between internal pages ───────────────────── */
+
+  if (!reduceMotion && document.body.animate) {
+    document.body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.target || a.hasAttribute("download")) return;
+      var u;
+      try { u = new URL(a.href, location.href); } catch (err) { return; }
+      if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash) || !/\.html$|\/$/.test(u.pathname)) return;
+      e.preventDefault();
+      document.body.style.transition = "opacity .28s ease";
+      document.body.style.opacity = "0";
+      setTimeout(function () { location.href = u.href; }, 280);
+    });
+    window.addEventListener("pageshow", function (e) {
+      if (e.persisted) { document.body.style.opacity = ""; }
+    });
+  }
+
   /* ── studio door ──────────────────────────────────────────────────────
      Desktop: type the word "studio" (no visible link). Touch (iPad / phone): double-tap
      the picture on the Contact page. One constant below sets the target. */
@@ -231,7 +271,7 @@
   var openDoor = function () {
     var veil = document.createElement("div");
     veil.className = "gate-fade";
-    veil.style.cssText = "position:fixed;inset:0;background:#fff;opacity:0;z-index:9999;transition:opacity .3s";
+    veil.style.cssText = "position:fixed;inset:0;background:var(--paper,#fff);opacity:0;z-index:9999;transition:opacity .3s";
     document.body.appendChild(veil);
     requestAnimationFrame(function () { veil.style.opacity = "1"; });
     setTimeout(function () { location.href = STUDIO_CONSOLE_URL; }, 320);

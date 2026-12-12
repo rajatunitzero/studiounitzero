@@ -7,6 +7,10 @@
 
 /* ── 01 base ──────────────────────────────────────────────────────────── */
 
+html {
+  font-size: clamp(16px, 0.35vw + 12.5px, 20px);
+}
+
 body {
   background: var(--paper);
   color: var(--ink);
@@ -73,8 +77,8 @@ p a:not([class]):hover {
 /* Wider wrap with a generous, always-visible side gutter — used on Work so
    the grid reads with clear margins on both sides at every viewport. */
 .wrap--work {
-  max-width: 1560px;
-  padding-inline: clamp(1.5rem, 5vw, 5rem);
+  max-width: none;
+  padding-inline: var(--gutter);
 }
 
 .section {

@@ -15,17 +15,11 @@
 <link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/brand/icon-180.png">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400&display=swap">
 <link rel="stylesheet" href="css/reset.css">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/main.css">
 <link rel="stylesheet" href="css/motion.css">
 
-<link rel="preload" as="image" href="img/home/01-1600.webp"
-      imagesrcset="img/home/01-800.webp 800w, img/home/01-1200.webp 1200w, img/home/01-1600.webp 1600w, img/home/01-1672.webp 1672w"
-      imagesizes="100vw">
 
 <script type="application/ld+json">
 {
@@ -42,10 +36,10 @@
   ]
 }
 </script>
-<script>document.documentElement.classList.add("js")</script>
+<script>document.documentElement.classList.add("js");(function(){var h=new Date().getHours();document.documentElement.setAttribute("data-theme",h>=6&&h<18?"light":"dark")})()</script>
 </head>
 
-<body class="has-hero">
+<body>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
@@ -71,60 +65,20 @@
        5 photos from Home page/, full-bleed, no text or captions. Crossfades
        automatically every 5-7s (js/main.js). Swap the filenames below to
        change which shots appear. ────────────────────────────────────────── -->
-  <section class="home-cover" data-cover>
-    <img class="home-cover__img is-active"
-         src="img/home/01-1600.webp"
-         srcset="img/home/01-800.webp 800w,
-                 img/home/01-1200.webp 1200w,
-                 img/home/01-1600.webp 1600w,
-                 img/home/01-1672.webp 1672w"
-         sizes="100vw" width="1672" height="941" fetchpriority="high" alt="">
-
-    <img class="home-cover__img"
-         src="img/home/02-1200.webp"
-         srcset="img/home/02-800.webp 800w,
-                 img/home/02-1200.webp 1200w,
-                 img/home/02-1448.webp 1448w"
-         sizes="100vw" width="1448" height="1086" loading="lazy" alt="">
-
-    <img class="home-cover__img"
-         src="img/home/03-1600.webp"
-         srcset="img/home/03-800.webp 800w,
-                 img/home/03-1200.webp 1200w,
-                 img/home/03-1600.webp 1600w,
-                 img/home/03-2000.webp 2000w,
-                 img/home/03-2800.webp 2800w"
-         sizes="100vw" width="3840" height="2562" loading="lazy" alt="">
-
-    <img class="home-cover__img"
-         src="img/home/04-1600.webp"
-         srcset="img/home/04-800.webp 800w,
-                 img/home/04-1200.webp 1200w,
-                 img/home/04-1600.webp 1600w,
-                 img/home/04-2000.webp 2000w,
-                 img/home/04-2800.webp 2800w"
-         sizes="100vw" width="3840" height="2557" loading="lazy" alt="">
-
-    <img class="home-cover__img"
-         src="img/home/05-1600.webp"
-         srcset="img/home/05-800.webp 800w,
-                 img/home/05-1200.webp 1200w,
-                 img/home/05-1600.webp 1600w,
-                 img/home/05-2000.webp 2000w,
-                 img/home/05-2560.webp 2560w"
-         sizes="100vw" width="2560" height="1705" loading="lazy" alt="">
-    <div class="cover-ui" aria-hidden="true">
-      <span class="cover-cue"><i></i>Scroll</span>
-      <span class="cover-count"><b data-cover-n>01</b><span class="cover-bar" data-cover-bar></span><span>05</span></span>
+  <section class="banner" data-cover data-banner aria-label="Selected projects">
+    <div class="banner__view">
+      <div class="banner__track" data-banner-track>
+        <figure class="banner__slide"><img src="img/home/01-1600.webp" srcset="img/home/01-800.webp 800w, img/home/01-1200.webp 1200w, img/home/01-1600.webp 1600w, img/home/01-1672.webp 1672w" sizes="100vw" width="1672" height="941" fetchpriority="high" alt=""></figure>
+        <figure class="banner__slide"><img src="img/home/02-1200.webp" srcset="img/home/02-800.webp 800w, img/home/02-1200.webp 1200w, img/home/02-1448.webp 1448w" sizes="100vw" width="1448" height="1086" loading="lazy" alt=""></figure>
+        <figure class="banner__slide"><img src="img/home/03-1600.webp" srcset="img/home/03-800.webp 800w, img/home/03-1200.webp 1200w, img/home/03-1600.webp 1600w, img/home/03-2000.webp 2000w, img/home/03-2800.webp 2800w" sizes="100vw" width="3840" height="2562" loading="lazy" alt=""></figure>
+        <figure class="banner__slide"><img src="img/home/04-1600.webp" srcset="img/home/04-800.webp 800w, img/home/04-1200.webp 1200w, img/home/04-1600.webp 1600w, img/home/04-2000.webp 2000w, img/home/04-2800.webp 2800w" sizes="100vw" width="3840" height="2557" loading="lazy" alt=""></figure>
+        <figure class="banner__slide"><img src="img/home/05-1600.webp" srcset="img/home/05-800.webp 800w, img/home/05-1200.webp 1200w, img/home/05-1600.webp 1600w, img/home/05-2000.webp 2000w, img/home/05-2560.webp 2560w" sizes="100vw" width="2560" height="1705" loading="lazy" alt=""></figure>
+      </div>
+      <div class="banner__ui" aria-hidden="true">
+        <span class="banner__count"><b data-cover-n>01</b><span class="banner__bar" data-cover-bar></span><span>05</span></span>
+      </div>
     </div>
   </section>
-
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee__track">
-      <div class="marquee__group"><span class="marquee__item">Architecture</span><span class="marquee__item">Concept design</span><span class="marquee__item">Spatial research</span><span class="marquee__item">Visualization</span></div>
-      <div class="marquee__group"><span class="marquee__item">Architecture</span><span class="marquee__item">Concept design</span><span class="marquee__item">Spatial research</span><span class="marquee__item">Visualization</span></div>
-    </div>
-  </div>
 
   <!-- ── studio statement ─────────────────────────────────────────────────
        Verbatim from https://www.studiounitzero.in/index.html ─────────── -->
@@ -153,6 +107,40 @@
       </div>
     </div>
   </section>
+
+  <section class="facade" data-facade aria-label="The Linear Threshold: from sketch to model">
+    <div class="facade__pin">
+      <div class="wrap"><p class="marker"><b>02</b> The Linear Threshold</p></div>
+      <div class="facade__grid wrap">
+        <div class="facade__stage">
+          <img class="fx-sketch" data-fx-sketch src="img/home/sketch-1200.webp" srcset="img/home/sketch-800.webp 800w, img/home/sketch-1200.webp 1200w, img/home/sketch-1600.webp 1600w" sizes="(max-width: 820px) 100vw, 62vw" width="1600" height="845" loading="lazy" alt="Sketch of The Linear Threshold: an open pavilion under a sloping timber roof in a pine and mango grove">
+          <canvas class="fx-canvas" data-fx-canvas role="img" aria-label="Three-dimensional model of The Linear Threshold pavilion that turns and comes apart as you scroll"></canvas>
+        </div>
+        <div class="facade__cap" data-cap>
+          <p class="facade__kicker" data-cap-k>Sketch</p>
+          <h2 class="facade__title" data-cap-t>From sketch to model.</h2>
+          <p class="facade__text" data-cap-p>A light-touch pavilion within a dense mango orchard, first found in a drawing.</p>
+          <a class="facade__link" href="work/the-linear-threshold.html">View project</a>
+        </div>
+      </div>
+      <div class="facade__count wrap" aria-hidden="true"><span data-count-n>01</span><i></i><span>04</span></div>
+    </div>
+  </section>
+
+  <section class="hs" data-hs aria-label="Selected frames">
+    <div class="hs__pin">
+      <div class="wrap hs__head"><p class="marker"><b>03</b> Frames</p></div>
+      <div class="hs__track" data-hs-track>
+        <figure class="hs__item"><img src="img/home/03-1600.webp" srcset="img/home/03-800.webp 800w, img/home/03-1200.webp 1200w, img/home/03-1600.webp 1600w" sizes="70vw" width="3840" height="2562" loading="lazy" alt=""><figcaption>01</figcaption></figure>
+        <figure class="hs__item"><img src="img/home/02-1200.webp" srcset="img/home/02-800.webp 800w, img/home/02-1200.webp 1200w, img/home/02-1448.webp 1448w" sizes="70vw" width="1448" height="1086" loading="lazy" alt=""><figcaption>02</figcaption></figure>
+        <figure class="hs__item"><img src="img/home/04-1600.webp" srcset="img/home/04-800.webp 800w, img/home/04-1200.webp 1200w, img/home/04-1600.webp 1600w" sizes="70vw" width="3840" height="2557" loading="lazy" alt=""><figcaption>03</figcaption></figure>
+        <figure class="hs__item"><img src="img/home/05-1600.webp" srcset="img/home/05-800.webp 800w, img/home/05-1200.webp 1200w, img/home/05-1600.webp 1600w" sizes="70vw" width="2560" height="1705" loading="lazy" alt=""><figcaption>04</figcaption></figure>
+        <figure class="hs__item"><img src="img/home/01-1600.webp" srcset="img/home/01-800.webp 800w, img/home/01-1200.webp 1200w, img/home/01-1600.webp 1600w" sizes="70vw" width="1672" height="941" loading="lazy" alt=""><figcaption>05</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <div class="bigword" data-bigword aria-hidden="true"><span>Unit Zero</span></div>
 
   <div class="wrap">
     <a class="bigcta" href="contact.html"><span>Let's create something together.</span>

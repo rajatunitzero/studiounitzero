@@ -1,3 +1,7 @@
+/* Glacial Indifference (SIL Open Font License) — same face as the Design Studio console */
+@font-face { font-family: "Glacial Indifference"; src: url("../fonts/GlacialIndifference-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Glacial Indifference"; src: url("../fonts/GlacialIndifference-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
 /* ── Design tokens ────────────────────────────────────────────────────────
    Studio Unit Zero
    Brand navy #1E4592 sampled from the supplied logo, on a plain white ground.
@@ -23,10 +27,8 @@
   --white-rgb: 255 255 255;
 
   /* Type */
-  --font-sans: "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono",
-    Menlo, Consolas, monospace;
+  --font-sans: "Glacial Indifference", "Gill Sans MT", "Gill Sans", Calibri, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-sans);
 
   --step--2: 0.75rem; /* 12px  — micro labels */
   --step--1: 0.8125rem; /* 13px  — captions, meta */
@@ -41,8 +43,8 @@
   --leading-snug: 1.35;
   --leading-body: 1.65;
 
-  --tracking-wide: 0.08em;
-  --tracking-wider: 0.16em;
+  --tracking-wide: 0.12em;
+  --tracking-wider: 0.22em;
 
   /* Space — 8px base */
   --sp-1: 0.5rem;
@@ -55,10 +57,10 @@
   --sp-section: clamp(4.5rem, 10vw, 9rem);
 
   /* Layout */
-  --content: 1240px;
+  --content: none; /* full screen */
   --measure: 68ch;
   --narrow: 900px;
-  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --gutter: clamp(1rem, 2.4vw, 2.5rem);
   --header-h: 76px;
 
   /* Motion */
@@ -72,4 +74,20 @@
   :root {
     --header-h: 62px;
   }
+}
+
+html { background: var(--paper); }
+
+/* Night theme — set automatically from the visitor's local time (js/main.js) */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0e1013;
+  --paper-sunk: #151820;
+  --ink: #ecebe6;
+  --ink-soft: #c3c5ca;
+  --ink-muted: #8a909a;
+  --rule: #272b33;
+  --accent: #86a6ee;
+  --accent-deep: #adc3f6;
+  --accent-wash: #161d30;
 }
