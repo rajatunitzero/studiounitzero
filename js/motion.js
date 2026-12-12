@@ -362,28 +362,3 @@
   var loop = function (now) { if (!window.__freeze) frame(Math.max(0, (now - T0) / 1000)); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 })();
-
-
-/* ═══ Home: first visit of the session, the text types itself out ═══ */
-(function () {
-  "use strict";
-  var els = Array.prototype.slice.call(document.querySelectorAll(".home-text__title, .home-text .prose p"));
-  if (!els.length || !window.__suzIntro) return;
-  var parts = els.map(function (el) {
-    var txt = el.textContent.replace(/\s+/g, " ").trim();
-    el.setAttribute("aria-label", txt);
-    el.innerHTML = '<span class="tw-on" aria-hidden="true"></span><span class="tw-off" aria-hidden="true">' + txt + "</span>";
-    return { el: el, on: el.firstChild, off: el.lastChild, txt: txt };
-  });
-  var i = 0, c = 0;
-  var tick = function () {
-    var p = parts[i];
-    if (!p) return;
-    p.el.classList.add("tw-live");
-    c = Math.min(p.txt.length, c + (i === 0 ? 1 : 2));
-    p.on.textContent = p.txt.slice(0, c); p.off.textContent = p.txt.slice(c);
-    if (c >= p.txt.length) { p.el.classList.remove("tw-live"); i++; c = 0; setTimeout(tick, 260); }
-    else setTimeout(tick, i === 0 ? 70 : 24);
-  };
-  setTimeout(tick, 2000);
-})();
