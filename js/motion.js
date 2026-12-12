@@ -157,10 +157,38 @@
   }
 })();
 
-/* ═══ The Linear Threshold: sketch rotates into a 3D model, then comes apart ═══
-   A small dependency-free 3D drawer (painter's algorithm on flat faces, drawn in
-   the white-and-grey line style of the sketch). The model is a stylised build
-   from the project's sketch and exploded diagram, not exact CAD geometry. */
+/* ═══ About: focus slider — scroll moves the open item (or click to choose) ═══ */
+(function () {
+  "use strict";
+  var sec = document.querySelector("[data-focus]");
+  if (!sec) return;
+  var items = Array.prototype.slice.call(sec.querySelectorAll(".focus__item"));
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var current = 0, manualUntil = 0;
+  var open = function (n) {
+    if (n === current) return; current = n;
+    items.forEach(function (it, i) { it.classList.toggle("is-active", i === n); it.querySelector(".focus__head").setAttribute("aria-expanded", String(i === n)); });
+  };
+  items.forEach(function (it, i) {
+    it.querySelector(".focus__head").addEventListener("click", function () { manualUntil = Date.now() + 2500; open(i); });
+  });
+  var pinned = function () { return window.getComputedStyle(sec).height !== "auto" && window.innerWidth > 820 && !reduce; };
+  var tick = false;
+  var run = function () {
+    tick = false;
+    if (!pinned() || Date.now() < manualUntil) return;
+    var r = sec.getBoundingClientRect(), vh = window.innerHeight;
+    var p = Math.max(0, Math.min(.999, -r.top / (sec.offsetHeight - vh)));
+    open(Math.floor(p * items.length));
+  };
+  var go = function () { if (!tick) { tick = true; requestAnimationFrame(run); } };
+  window.addEventListener("scroll", go, { passive: true });
+  window.addEventListener("resize", go);
+})();
+
+/* ═══ Home: sketch turns into a 3D model that assembles, orbits and comes apart ═══
+   Dependency-free 3D drawer (painter's algorithm on flat faces, sketch-style
+   white and grey with ink lines, hatching, cast shadows, figures and trees). */
 (function () {
   "use strict";
   var sec = document.querySelector("[data-facade]");
@@ -171,9 +199,7 @@
   var stage = cv.parentElement, ctx = cv.getContext("2d");
 
   /* ── model ──────────────────────────────────────────────────────────── */
-  var F = [];                      /* faces */
-  var T = [];                      /* trees */
-  var LBL = [];                    /* labels */
+  var F = [], T = [], PEOPLE = [];
   var add = function (pts, g, o) { var f = { p: pts, g: g }; if (o) for (var k in o) f[k] = o[k]; F.push(f); return f; };
   var box = function (x0, x1, y0, y1, z0, z1, g, o) {
     var P = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
@@ -181,7 +207,6 @@
       add(q.map(function (i) { return P[i]; }), g, o);
     });
   };
-  /* sloped slab following yf(x) */
   var slab = function (x0, x1, z0, z1, yf, th, g, o) {
     var a = yf(x0), b = yf(x1);
     add([[x0, a, z0], [x1, b, z0], [x1, b, z1], [x0, a, z1]], g, o);
@@ -193,53 +218,42 @@
   };
   var ry = function (x) { return x < 4 ? 3.9 + (x + 16) * 0.08 : 3.9 + 20 * 0.08 + 0.95 + (x - 4) * 0.08; };
 
-  /* suspended plinth, piers and decking */
-  for (var x = -15; x < 15; x += 1.5) {
-    add([[x, .8, -6], [x + 1.5, .8, -6], [x + 1.5, .8, 6], [x, .8, 6]], "plinth", { tile: 1 });
-  }
+  for (var x = -15; x < 15; x += 1.5) add([[x, .8, -6], [x + 1.5, .8, -6], [x + 1.5, .8, 6], [x, .8, 6]], "plinth", { tile: 1 });
   box(-15, 15, .3, .8, -6, 6, "plinth", { side: 1 });
-  for (var px = -14; px <= 14; px += 4.667) { [-5.4, 5.4].forEach(function (pz) { box(px - .15, px + .15, 0, .3, pz - .15, pz + .15, "pier"); }); }
-  /* service core + wall panel + bench */
+  for (var px = -14; px <= 14; px += 4.667) [-5.4, 5.4].forEach(function (pz) { box(px - .15, px + .15, 0, .3, pz - .15, pz + .15, "pier"); });
   box(-12, -5, .8, 3.8, -3.2, 2.4, "core");
   box(-4.4, -3.6, .8, 3.8, -3.2, 2.4, "core");
   box(-1.5, 3.6, .8, 3.8, -3.4, -3.0, "core");
   box(.2, 3.2, .8, 1.35, -1.2, 1.0, "core");
-  /* timber screen */
   for (var sx = 8.6; sx < 13; sx += .55) box(sx, sx + .2, .8, 3.7, -4.6, -4.5, "screen");
   box(8.4, 13.2, 3.5, 3.8, -4.7, -4.4, "screen");
-  /* perimeter glazing, with mullions */
   var glass = function (pts) {
-    var f = add(pts, "glass", { glass: 1, l: [] });
-    var a = pts[0], b = pts[1];
+    var f = add(pts, "glass", { glass: 1, l: [] }), a = pts[0], b = pts[1];
     for (var i = 1; i < 8; i++) { var t = i / 8; f.l.push([[a[0] + (b[0] - a[0]) * t, a[1], a[2] + (b[2] - a[2]) * t], [a[0] + (b[0] - a[0]) * t, pts[3][1], a[2] + (b[2] - a[2]) * t]]); }
   };
   glass([[4, .8, 5.2], [13.4, .8, 5.2], [13.4, 3.9, 5.2], [4, 3.9, 5.2]]);
   glass([[13.4, .8, 5.2], [13.4, .8, -5.2], [13.4, 3.9, -5.2], [13.4, 3.9, 5.2]]);
   glass([[-5, .8, 5.2], [3.6, .8, 5.2], [3.6, 3.9, 5.2], [-5, 3.9, 5.2]]);
-  /* steel portico columns (reach the roof) */
   for (var cx = -5; cx <= 13.5; cx += 1.55) box(cx, cx + .14, .8, ry(cx) - .3, 5.2, 5.34, "column");
   [-5, 0, 5].forEach(function (cz) { box(13.3, 13.45, .8, ry(13.3) - .3, cz, cz + .14, "column"); });
-  /* roof: sheet, rafters, clerestory, skylights */
-  for (var rx = -16; rx < 16; rx += 2) { var xe = Math.min(rx + 2, 4) === rx + 2 || rx >= 4 ? rx + 2 : 4; slab(rx, rx + 2, -7.5, 7.5, ry, .3, "roof"); }
-  for (var fx = -15.6; fx < 16; fx += 1.15) { var nx = fx + .14; slab(fx, nx, -7.3, 7.3, function (x) { return ry(x) - .3; }, .5, "rafter"); }
-  var cl = add([[4, ry(3.999) - .3, -7.5], [4, ry(3.999) - .3, 7.5], [4, ry(4.001) - .3, 7.5], [4, ry(4.001) - .3, -7.5]], "clere", { glass: 1, l: [] });
-  cl.p = [[4, ry(3.99), -7.3], [4, ry(3.99), 7.3], [4, ry(4.01) - .3, 7.3], [4, ry(4.01) - .3, -7.3]];
+  for (var rx = -16; rx < 16; rx += 2) slab(rx, rx + 2, -7.5, 7.5, ry, .3, "roof");
+  for (var fx = -15.6; fx < 16; fx += 1.15) slab(fx, fx + .14, -7.3, 7.3, function (x) { return ry(x) - .3; }, .5, "rafter");
+  var cl = add([[4, ry(3.99), -7.3], [4, ry(3.99), 7.3], [4, ry(4.01) - .3, 7.3], [4, ry(4.01) - .3, -7.3]], "clere", { glass: 1, l: [] });
   for (var lz = -7; lz <= 7; lz += .7) cl.l.push([[4, ry(3.99), lz], [4, ry(4.01) - .3, lz]]);
-  [[-10, -2], [-1, 1.5], [8, -1.5]].forEach(function (s) { var x0 = s[0], z0 = s[1]; var y = function (x) { return ry(x) + .015; }; add([[x0, y(x0), z0], [x0 + 2, y(x0 + 2), z0], [x0 + 2, y(x0 + 2), z0 + 3], [x0, y(x0), z0 + 3]], "sky", { flat: 1, bias: -.6 }); });
-  /* orchard grid */
-  for (var tx = -36; tx <= 36; tx += 9) for (var tz = -30; tz <= 30; tz += 9) { if (Math.abs(tz) < 11 && Math.abs(tx) < 22) continue; T.push([tx + ((tz * 7) % 3), tz + ((tx * 5) % 3), 2.6 + ((tx + tz) % 4) * .2]); }
+  [[-10, -2], [-1, 1.5], [8, -1.5]].forEach(function (s) { var x0 = s[0], z0 = s[1], y = function (x) { return ry(x) + .015; }; add([[x0, y(x0), z0], [x0 + 2, y(x0 + 2), z0], [x0 + 2, y(x0 + 2), z0 + 3], [x0, y(x0), z0 + 3]], "sky", { flat: 1, bias: -.6 }); });
 
-  /* explode offsets per group: [dx, dy, dz] at e = 1 */
+  /* orchard + grove, scattered deterministically */
+  var rnd = function (n) { var v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+  for (var ti = 0; ti < 46; ti++) {
+    var a = rnd(ti) * 6.2832, rr = 30 + rnd(ti + 90) * 22, tx = Math.cos(a) * rr * 1.3, tz = Math.sin(a) * rr * .9;
+    if (Math.abs(tx) < 24 && Math.abs(tz) < 14) continue;
+    T.push([tx, tz, 2.2 + rnd(ti + 20) * 1.6, .035 + rnd(ti + 50) * .04]);
+  }
+  /* figures: x, z, y, height */
+  [[-9.5, 4.2, .8, 1.72], [-8.6, 4.3, .8, 1.66], [-2.2, 1.6, .8, 1.74], [-1.5, 1.7, .8, 1.62], [4.5, 2.4, .8, 1.7], [6.8, 1.0, .8, 1.78], [7.4, 1.1, .8, 1.7], [10.6, 3.2, .8, 1.1], [-13, 8.6, 0, 1.7], [-12.2, 8.7, 0, 1.64]].forEach(function (p) { PEOPLE.push(p); });
+
   var EX = { roof: [0, 8.5, 0], rafter: [0, 5.2, 0], clere: [0, 8.5, 0], sky: [0, 8.5, 0], column: [0, 2.2, 5], glass: [0, 0, 8], screen: [3, 0, -6], core: [0, 0, -5], plinth: [0, -2.4, 0], pier: [0, -4.6, 0] };
-  var ANCH = [
-    ["Exploded roof structure", "rafter", [-3, 0, -2]],
-    ["Zinc roofing with daylight openings", "roof", [-9, 0, 0]],
-    ["High-ventilation clerestory", "clere", [4, 0, 3]],
-    ["Steel portico supports", "column", [8, 3, 5.3]],
-    ["Perimeter glazing system", "glass", [9, 2, 5.2]],
-    ["Reinforced concrete service core", "core", [-8, 2, -3]],
-    ["Suspended plinth", "plinth", [5, .3, 6]]
-  ];
+  var ORD = { plinth: 0, pier: 0, core: .15, screen: .3, column: .4, glass: .55, rafter: .7, roof: .85, clere: .85, sky: .85 };
 
   /* ── camera + draw ──────────────────────────────────────────────────── */
   var W = 0, H = 0, dpr = 1;
@@ -253,47 +267,76 @@
     var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1;
     return [nx / l, ny / l, nz / l];
   };
-  var LIGHT = (function () { var l = [-.45, .8, .5], m = Math.hypot(l[0], l[1], l[2]); return [l[0] / m, l[1] / m, l[2] / m]; })();
+  var hull = function (pts) {
+    pts = pts.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    var cr = function (o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }, lo = [], up = [], i;
+    for (i = 0; i < pts.length; i++) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], pts[i]) <= 0) lo.pop(); lo.push(pts[i]); }
+    for (i = pts.length - 1; i >= 0; i--) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], pts[i]) <= 0) up.pop(); up.push(pts[i]); }
+    lo.pop(); up.pop(); return lo.concat(up);
+  };
+  /* bounds of each shadow-casting group (x0,x1,y0,y1,z0,z1) */
+  var SH = [["plinth", -15, 15, .3, .8, -6, 6], ["core", -12, -5, .8, 3.8, -3.2, 2.4], ["core", -1.5, 3.6, .8, 3.8, -3.4, -3], ["roof", -16, 16, 3.9, 9, -7.5, 7.5]];
 
-  var draw = function (az, el, e, dist, shiftX, alpha) {
+  var draw = function (az, el, grpE, dist, lightAz, alpha) {
     var dark = document.documentElement.getAttribute("data-theme") === "dark";
     var ink = dark ? "236,235,230" : "20,22,26";
     var A = az * Math.PI / 180, E = el * Math.PI / 180, ca = Math.cos(A), sa = Math.sin(A), ce = Math.cos(E), se = Math.sin(E);
-    var f = H * 1.15 * (dist.f || 1), D = dist.d, tx = 0, ty = 2.6, tz = 0;
-    var cx = W * (.5 + shiftX), cy = H * .56;
+    var f = Math.min(H * 1.75, W * .95), D = dist, tx = 0, ty = 2.8, tz = 0, cx = W * .5, cy = H * .58;
     var proj = function (p) {
       var x = p[0] - tx, y = p[1] - ty, z = p[2] - tz;
       var x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
       var y2 = y * ce - z1 * se, z2 = y * se + z1 * ce, d = D - z2;
       return [cx + f * x1 / d, cy - f * y2 / d, d];
     };
+    var la = lightAz * Math.PI / 180, L = [Math.sin(la) * .6, .85, Math.cos(la) * .6], lm = Math.hypot(L[0], L[1], L[2]); L = [L[0] / lm, L[1] / lm, L[2] / lm];
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.lineJoin = "round"; ctx.lineCap = "round";
+    var off = function (g) { var o = EX[g] || [0, 0, 0], e = grpE(g); return [o[0] * e, o[1] * e, o[2] * e]; };
 
-    /* ground shadow patch */
-    var gp = []; for (var gi = 0; gi < 28; gi++) { var ga = gi / 28 * 6.2832; gp.push(proj([Math.cos(ga) * 30, 0, Math.sin(ga) * 15])); }
-    ctx.fillStyle = "rgba(" + ink + ",.055)";
-    ctx.beginPath(); gp.forEach(function (q, i) { i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.fill();
+    /* soft ground patch, then cast shadows */
+    [1, .72, .46].forEach(function (k, i) {
+      var gp = []; for (var gi = 0; gi < 30; gi++) { var ga = gi / 30 * 6.2832; gp.push(proj([Math.cos(ga) * 31 * k, 0, Math.sin(ga) * 16 * k])); }
+      ctx.fillStyle = "rgba(" + ink + ",.035)"; ctx.beginPath(); gp.forEach(function (q, j) { j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.fill();
+    });
+    var gshadow = function (x, y, z) { var k = y / L[1]; return [x - L[0] * k, 0, z - L[2] * k]; };
+    SH.forEach(function (b) {
+      var o = off(b[0]), pts = [];
+      [b[1], b[2]].forEach(function (X) { [b[3], b[4]].forEach(function (Y) { [b[5], b[6]].forEach(function (Z) { var s = gshadow(X + o[0], Y + o[1], Z + o[2]); pts.push([s[0], s[2]]); }); }); });
+      var h = hull(pts); ctx.fillStyle = "rgba(" + ink + (b[0] === "roof" ? ",.11)" : ",.09)"); ctx.beginPath();
+      h.forEach(function (q, i) { var pp = proj([q[0], 0, q[1]]); i ? ctx.lineTo(pp[0], pp[1]) : ctx.moveTo(pp[0], pp[1]); }); ctx.closePath(); ctx.fill();
+    });
 
     var items = [];
     F.forEach(function (fc) {
-      var o = EX[fc.g] || [0, 0, 0], ox = o[0] * e, oy = o[1] * e, oz = o[2] * e;
-      var P = fc.p.map(function (q) { return proj([q[0] + ox, q[1] + oy, q[2] + oz]); });
-      var d = 0, near = false; P.forEach(function (q) { d += q[2]; if (q[2] < 6) near = true; }); if (near) return; d = d / P.length + (fc.bias || 0);
-      items.push({ t: 0, f: fc, P: P, d: d, o: [ox, oy, oz] });
+      var o = off(fc.g);
+      var P = fc.p.map(function (q) { return proj([q[0] + o[0], q[1] + o[1], q[2] + o[2]]); });
+      var d = 0, near = false; P.forEach(function (q) { d += q[2]; if (q[2] < 6) near = true; }); if (near) return;
+      items.push({ t: 0, f: fc, P: P, d: d / P.length + (fc.bias || 0), o: o });
     });
-    T.forEach(function (t) {
-      var q = proj([t[0], t[2] * .8, t[1]]); if (q[2] > 16) items.push({ t: 1, q: q, r: t[2], d: q[2] });
-    });
+    T.forEach(function (t) { var q = proj([t[0], t[2] * .85, t[1]]); if (q[2] > D - 3) items.push({ t: 1, q: q, r: t[2], a: t[3], d: q[2] }); });
+    PEOPLE.forEach(function (p) { var o = off(p[2] > .5 ? "plinth" : "pier"), q = proj([p[0], p[2] + o[1] * (p[2] > .5 ? 1 : 0), p[1]]); if (q[2] > 10) items.push({ t: 2, q: q, h: p[3], d: q[2] - .4 }); });
     items.sort(function (a, b) { return b.d - a.d; });
 
     items.forEach(function (it) {
-      if (it.t) {
+      if (it.t === 1) {
         var rr = f * it.r / it.q[2], bx = it.q[0], by = it.q[1];
-        ctx.fillStyle = "rgba(" + ink + ",.07)";
-        ctx.beginPath(); ctx.moveTo(bx, by - rr * 3.4); ctx.lineTo(bx + rr * .8, by - rr * .5); ctx.lineTo(bx + rr * .25, by - rr * .5); ctx.lineTo(bx + rr * .3, by); ctx.lineTo(bx - rr * .3, by); ctx.lineTo(bx - rr * .25, by - rr * .5); ctx.lineTo(bx - rr * .8, by - rr * .5); ctx.closePath(); ctx.fill();
-        return;
+        ctx.fillStyle = "rgba(" + ink + "," + it.a + ")";
+        ctx.beginPath(); ctx.moveTo(bx, by - rr * 3.6);
+        [[.55, 1.7], [.95, .5]].forEach(function (s) { ctx.lineTo(bx + rr * s[0], by - rr * s[1]); ctx.lineTo(bx + rr * s[0] * .35, by - rr * s[1]); });
+        ctx.lineTo(bx + rr * .2, by); ctx.lineTo(bx - rr * .2, by);
+        [[.95, .5], [.55, 1.7]].forEach(function (s) { ctx.lineTo(bx - rr * s[0] * .35, by - rr * s[1]); ctx.lineTo(bx - rr * s[0], by - rr * s[1]); });
+        ctx.closePath(); ctx.fill(); return;
+      }
+      if (it.t === 2) {
+        var hh = f * it.h / it.q[2], x0 = it.q[0], y0 = it.q[1], w = hh * .2;
+        ctx.fillStyle = dark ? "rgb(40,44,52)" : "#fff"; ctx.strokeStyle = "rgba(" + ink + ",.85)"; ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x0 - w * .8, y0); ctx.lineTo(x0 - w * .75, y0 - hh * .48); ctx.lineTo(x0 - w * 1.05, y0 - hh * .62);
+        ctx.lineTo(x0 - w * .7, y0 - hh * .82); ctx.lineTo(x0 - w * .3, y0 - hh * .84);
+        ctx.lineTo(x0 + w * .3, y0 - hh * .84); ctx.lineTo(x0 + w * .7, y0 - hh * .82); ctx.lineTo(x0 + w * 1.05, y0 - hh * .62);
+        ctx.lineTo(x0 + w * .75, y0 - hh * .48); ctx.lineTo(x0 + w * .8, y0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x0, y0 - hh * .93, hh * .07, 0, 6.2832); ctx.fill(); ctx.stroke(); return;
       }
       var fc = it.f, P = it.P;
       ctx.beginPath(); P.forEach(function (q, i) { i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath();
@@ -305,93 +348,73 @@
         ctx.stroke(); return;
       }
       var n = cross(fc.p[0], fc.p[1], fc.p[2]);
-      var sh = fc.flat ? 1 : Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
-      sh = Math.abs(n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]) * .5 + .5 * sh;
-      var v = dark ? Math.round(24 + sh * 34) : Math.round(214 + sh * 41);
-      if (fc.g === "core" || fc.g === "screen" || fc.g === "column") v = dark ? Math.round(30 + sh * 30) : Math.round(196 + sh * 52);
-      if (fc.g === "rafter") v = dark ? Math.round(44 + sh * 36) : Math.round(176 + sh * 50);
+      var dot = Math.abs(n[0] * L[0] + n[1] * L[1] + n[2] * L[2]);
+      var sh = fc.flat ? 1 : dot;
+      var v = dark ? Math.round(22 + sh * 40) : Math.round(206 + sh * 49);
+      if (fc.g === "core" || fc.g === "screen" || fc.g === "column") v = dark ? Math.round(28 + sh * 34) : Math.round(186 + sh * 62);
+      if (fc.g === "rafter") v = dark ? Math.round(44 + sh * 36) : Math.round(170 + sh * 56);
       ctx.fillStyle = "rgb(" + v + "," + v + "," + v + ")"; ctx.fill();
+      /* pencil hatching on faces turned from the light */
+      if (!fc.tile && sh < .5 && fc.g === "core") {
+        var xs = P.map(function (q) { return q[0]; }), ys = P.map(function (q) { return q[1]; });
+        var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+        if ((x1 - x0) * (y1 - y0) > 900) {
+          ctx.save(); ctx.clip(); ctx.strokeStyle = "rgba(" + ink + "," + (.12 + (.5 - sh) * .2) + ")"; ctx.lineWidth = .6; ctx.beginPath();
+          for (var hx = x0 - (y1 - y0); hx < x1; hx += 6) { ctx.moveTo(hx, y1); ctx.lineTo(hx + (y1 - y0), y0); }
+          ctx.stroke(); ctx.restore();
+        }
+      }
       ctx.strokeStyle = "rgba(" + ink + (fc.tile ? ",.18)" : ",.85)"); ctx.lineWidth = fc.tile ? .6 : (fc.g === "column" || fc.g === "pier" ? 1 : 1.15); ctx.stroke();
     });
-
-    /* labels (exploded state) */
-    if (e > .6 && W > 640) {
-      var la = Math.min(1, (e - .6) / .4);
-      ctx.font = "500 " + Math.max(10, Math.round(H * .019)) + "px 'Glacial Indifference', Helvetica, sans-serif";
-      if ("letterSpacing" in ctx) ctx.letterSpacing = ".08em";
-      var pts = ANCH.map(function (a) { var o = EX[a[1]] || [0, 0, 0]; var q = proj([a[2][0] + o[0] * e, a[2][1] + o[1] * e, a[2][2] + o[2] * e]); return { t: a[0], x: q[0], y: q[1] }; });
-      pts.sort(function (a, b) { return a.y - b.y; });
-      var lx = W * .955, top = H * .1, step = (H * .8) / (pts.length - 1 || 1);
-      ctx.textAlign = "right"; ctx.textBaseline = "middle";
-      pts.forEach(function (p, i) {
-        var ly = top + i * step, tw = ctx.measureText(p.t).width;
-        ctx.strokeStyle = "rgba(" + ink + "," + (.5 * la) + ")"; ctx.lineWidth = .8;
-        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(lx - tw - 10, ly); ctx.lineTo(lx, ly); ctx.stroke();
-        ctx.fillStyle = "rgba(" + ink + "," + la + ")"; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 6.2832); ctx.fill();
-        ctx.fillStyle = "rgba(" + ink + "," + (.85 * la) + ")"; ctx.fillText(p.t.toUpperCase(), lx, ly - 9);
-      });
-    }
     cv.style.opacity = alpha;
   };
 
   /* ── scroll choreography ────────────────────────────────────────────── */
   var ease = function (t) { return t * t * (3 - 2 * t); };
-  var KF = [ /* p, az, el, explode, dist, shift */
-    [0.00, -20, -1, 0, 40, 0],
-    [0.18, -20, -1, 0, 40, 0],
-    [0.34, 60, 1, 0, 42, 0],
-    [0.50, 14, 10, 0, 44, 0],
-    [0.62, -30, 22, 1, 60, -.1],
-    [0.78, -52, 28, 1, 62, -.1],
-    [0.92, -24, 5, 0, 44, 0],
-    [1.00, -20, -1, 0, 40, 0]
+  var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
+  var KF = [ /* p, az, el, explode, dist */
+    [0.00, -20, -1, 1, 40],
+    [0.14, -20, -1, 1, 40],
+    [0.30, 64, 2, 1, 58],
+    [0.52, 14, 8, 0, 44],
+    [0.64, -20, 13, 0, 44],
+    [0.80, -50, 27, 1, 60],
+    [0.92, -28, 8, 0, 44],
+    [1.00, -20, -1, 0, 40]
   ];
   var cam = function (p) {
     for (var i = 1; i < KF.length; i++) if (p <= KF[i][0]) {
       var a = KF[i - 1], b = KF[i], t = ease((p - a[0]) / (b[0] - a[0] || 1)), r = [];
-      for (var k = 1; k < 6; k++) r.push(a[k] + (b[k] - a[k]) * t);
+      for (var k = 1; k < 5; k++) r.push(a[k] + (b[k] - a[k]) * t);
       return r;
     }
     return KF[KF.length - 1].slice(1);
   };
-  var caps = [
-    ["Sketch", "From sketch to model.", "A light-touch pavilion within a dense mango orchard, first found in a drawing."],
-    ["Model", "Turned in three dimensions.", "The drawing rotates into an open pavilion on a suspended plinth, threaded through the orchard grid."],
-    ["Exploded", "Taken apart.", "Roof structure, clerestory, steel portico, service core, glazing and plinth, each read on its own."],
-    ["Resolved", "The Linear Threshold.", "Chikkamagaluru, Karnataka · 5000 sft"]
-  ];
-  var cap = sec.querySelector("[data-cap]"), ck = sec.querySelector("[data-cap-k]"), ct = sec.querySelector("[data-cap-t]"), cp = sec.querySelector("[data-cap-p]"), cn = sec.querySelector("[data-count-n]");
-  var shown = 0, swapT = null;
-  var setCap = function (n) {
-    if (n === shown) return; shown = n;
-    cap.classList.add("swap"); clearTimeout(swapT);
-    swapT = setTimeout(function () { ck.textContent = caps[n][0]; ct.textContent = caps[n][1]; cp.textContent = caps[n][2]; cn.textContent = "0" + (n + 1); cap.classList.remove("swap"); }, 260);
-  };
 
   var render = function (p) {
-    var c = cam(p);
-    /* sketch plane turns away; the model takes over at the same moment */
-    var tR = Math.max(0, Math.min(1, (p - .18) / .16));
+    var c = cam(p), e = c[2];
+    var tR = clamp((p - .14) / .16);
     if (sketch) {
-      sketch.style.transform = "translateY(-50%) perspective(1600px) rotateY(" + (-82 * ease(tR)).toFixed(2) + "deg) scale(" + (1 - .06 * ease(tR)).toFixed(3) + ")";
-      sketch.style.opacity = String(1 - Math.max(0, Math.min(1, (tR - .55) / .45)));
+      var push = 1 + .05 * clamp(p / .14);
+      sketch.style.transform = "translate(-50%,-50%) perspective(1600px) rotateY(" + (-82 * ease(tR)).toFixed(2) + "deg) scale(" + (push - .06 * ease(tR)).toFixed(3) + ")";
+      sketch.style.opacity = String(1 - clamp((tR - .55) / .45));
     }
-    var mA = Math.max(0, Math.min(1, (tR - .35) / .5));
-    draw(c[0], c[1], c[2], { d: c[3] }, c[4], reduce ? 1 : mA);
-    setCap(p < .18 ? 0 : p < .5 ? 1 : p < .8 ? 2 : 3);
+    var grpE = function (g) { var d = (1 - (ORD[g] || 0)) * .5; return ease(clamp((e - d) / .5)); };
+    draw(c[0], c[1], grpE, c[3], -55 + p * 120, reduce ? 1 : clamp((tR - .35) / .5));
   };
 
   size();
+  var go;
   window.addEventListener("resize", function () { size(); go(); });
-  if (reduce) { sec.classList.add("is-static"); render(1); return; }
+  if (reduce) { render(1); return; }
   var tick = false;
   var run = function () {
     tick = false;
     var r = sec.getBoundingClientRect(), vh = window.innerHeight;
-    render(Math.max(0, Math.min(1, -r.top / (sec.offsetHeight - vh))));
+    render(clamp(-r.top / (sec.offsetHeight - vh)));
   };
-  var go = function () { if (!tick) { tick = true; requestAnimationFrame(run); } };
+  go = function () { if (!tick) { tick = true; requestAnimationFrame(run); } };
   window.addEventListener("scroll", go, { passive: true });
   run();
-  window.__fx = render; /* handy for previews */
+  window.__fx = render;
 })();

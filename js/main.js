@@ -308,6 +308,19 @@
     });
   }
 
+  /* ── welcoming call-out above the footer (all pages except Contact) ──── */
+
+  var foot = document.querySelector(".site-footer");
+  var brandLink = document.querySelector(".brand");
+  if (foot && brandLink && !/contact\.html$/.test(location.pathname)) {
+    var base = (brandLink.getAttribute("href") || "index.html").replace(/index\.html$/, "");
+    var cta = document.createElement("section");
+    cta.className = "cta-soft";
+    cta.innerHTML = '<div class="cta-soft__in"><div><h2 class="cta-soft__t">Have a project in mind?</h2><p class="cta-soft__s">We would love to hear about it.</p></div><a class="btn-pill" href="' + base + 'contact.html">Let\u2019s talk</a></div>';
+    foot.parentNode.insertBefore(cta, foot);
+  }
+
+
   /* ── current year ───────────────────────────────────────────────────── */
 
   document.querySelectorAll("[data-year]").forEach(function (el) {

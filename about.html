@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/reset.css">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/motion.css">
 <script>document.documentElement.classList.add("js");(function(){var h=new Date().getHours();document.documentElement.setAttribute("data-theme",h>=6&&h<18?"light":"dark")})()</script>
 </head>
 
@@ -76,6 +77,33 @@
           professionally associated with. Through this platform, the studio seeks to engage
           in catering to design and share a body of work that reflects our collective
           approach to architecture — rooted in curiosity, rigor, and thoughtful design.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── focus (slider, right-hand side) ──────────────────────────────── -->
+  <section class="focus" data-focus aria-label="Focus">
+    <div class="focus__pin">
+      <div class="focus__grid wrap">
+        <p class="focus__lead">The studio's work is organised around four areas of focus.</p>
+        <ol class="focus__list">
+          <li class="focus__item is-active">
+            <button class="focus__head" type="button" aria-expanded="true"><span class="focus__n">01</span><span class="focus__t">Concept design</span><span class="focus__plus" aria-hidden="true"></span></button>
+            <div class="focus__body"><p>Concept-driven architecture, developed through independent and self-initiated projects.</p></div>
+          </li>
+          <li class="focus__item">
+            <button class="focus__head" type="button" aria-expanded="false"><span class="focus__n">02</span><span class="focus__t">Spatial research</span><span class="focus__plus" aria-hidden="true"></span></button>
+            <div class="focus__body"><p>Focused investigations into space, material and the built environment.</p></div>
+          </li>
+          <li class="focus__item">
+            <button class="focus__head" type="button" aria-expanded="false"><span class="focus__n">03</span><span class="focus__t">Architectural exploration</span><span class="focus__plus" aria-hidden="true"></span></button>
+            <div class="focus__body"><p>Drawings, models and visual studies as the basis of inquiry.</p></div>
+          </li>
+          <li class="focus__item">
+            <button class="focus__head" type="button" aria-expanded="false"><span class="focus__n">04</span><span class="focus__t">Visualization</span><span class="focus__plus" aria-hidden="true"></span></button>
+            <div class="focus__body"><p>Visual narratives that carry an idea from sketch to image.</p></div>
+          </li>
+        </ol>
       </div>
     </div>
   </section>
@@ -161,5 +189,6 @@
 </footer>
 
 <script src="js/main.js" defer></script>
+<script src="js/motion.js" defer></script>
 </body>
 </html>
