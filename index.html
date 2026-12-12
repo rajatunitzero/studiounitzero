@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/reset.css">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/motion.css">
 
 <link rel="preload" as="image" href="img/home/01-1600.webp"
       imagesrcset="img/home/01-800.webp 800w, img/home/01-1200.webp 1200w, img/home/01-1600.webp 1600w, img/home/01-1672.webp 1672w"
@@ -112,26 +113,55 @@
                  img/home/05-2000.webp 2000w,
                  img/home/05-2560.webp 2560w"
          sizes="100vw" width="2560" height="1705" loading="lazy" alt="">
+    <div class="cover-ui" aria-hidden="true">
+      <span class="cover-cue"><i></i>Scroll</span>
+      <span class="cover-count"><b data-cover-n>01</b><span class="cover-bar" data-cover-bar></span><span>05</span></span>
+    </div>
   </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <div class="marquee__group"><span class="marquee__item">Architecture</span><span class="marquee__item">Concept design</span><span class="marquee__item">Spatial research</span><span class="marquee__item">Visualization</span></div>
+      <div class="marquee__group"><span class="marquee__item">Architecture</span><span class="marquee__item">Concept design</span><span class="marquee__item">Spatial research</span><span class="marquee__item">Visualization</span></div>
+    </div>
+  </div>
 
   <!-- ── studio statement ─────────────────────────────────────────────────
        Verbatim from https://www.studiounitzero.in/index.html ─────────── -->
   <section class="section">
     <div class="wrap">
-      <h1 class="page-head__title" style="font-size:var(--step-2)">Studio Unit Zero</h1>
-      <div class="prose prose--lead" style="margin-top:var(--sp-4)">
-        <p>Studio Unit Zero is an independent architectural design initiative formed as a
-          collaborative platform for exploring ideas, space, and the built environment.
-          Our work focuses on concept-driven architecture, spatial research, and visual
+      <p class="marker reveal"><b>00</b> Studio</p>
+      <h1 class="visually-hidden">Studio Unit Zero</h1>
+      <p class="scrub scrub--wide" data-scrub>Studio Unit Zero is an independent architectural design initiative formed as a collaborative platform for exploring ideas, space, and the built environment.</p>
+      <div class="prose prose--lead" style="margin-top:var(--sp-5)">
+        <p class="reveal">Our work focuses on concept-driven architecture, spatial research, and visual
           narratives developed through independent and self-initiated projects.</p>
-        <p>A design studio / collaborative unit Focused on architectural exploration,
+        <p class="reveal">A design studio / collaborative unit Focused on architectural exploration,
           concept design, research, and visualization.</p>
       </div>
     </div>
   </section>
 
+  <section class="section section--tight" style="padding-top:0">
+    <div class="wrap">
+      <p class="marker reveal"><b>01</b> Focus</p>
+      <div class="approach">
+        <div class="approach__row reveal"><b>01</b><h3>Concept design</h3><p>Concept-driven architecture, developed through independent and self-initiated projects.</p></div>
+        <div class="approach__row reveal"><b>02</b><h3>Spatial research</h3><p>Focused investigations into space, material and the built environment.</p></div>
+        <div class="approach__row reveal"><b>03</b><h3>Architectural exploration</h3><p>Drawings, models and visual studies as the basis of inquiry.</p></div>
+        <div class="approach__row reveal"><b>04</b><h3>Visualization</h3><p>Visual narratives that carry an idea from sketch to image.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <a class="bigcta" href="contact.html"><span>Let's create something together.</span>
+      <svg viewBox="0 0 72 24" aria-hidden="true"><path d="M0 12h70M60 2l10 10-10 10"/></svg></a>
+  </div>
+
 </main>
 
 <script src="js/main.js" defer></script>
+<script src="js/motion.js" defer></script>
 </body>
 </html>

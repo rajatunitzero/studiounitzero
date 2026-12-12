@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/reset.css">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/motion.css">
 
 <script type="application/ld+json">
 {
@@ -66,7 +67,7 @@
 <main id="main">
 
   <div class="wrap" style="padding-top:calc(var(--header-h) + clamp(2rem, 5vw, 3rem))">
-    <figure class="shot shot--full">
+    <figure class="shot shot--full unveil" data-gate data-parallax>
       <img src="img/contact/01-1200.webp"
            srcset="img/contact/01-800.webp 800w,
                    img/contact/01-1200.webp 1200w,
@@ -79,8 +80,8 @@
   </div>
 
   <div class="wrap page-head" style="padding-top:clamp(2rem, 5vw, 3rem)">
-    <h1 class="page-head__title" style="font-size:var(--step-2)">Let's create something together.</h1>
-    <p class="page-head__lede">We are currently accepting new design collaborations and
+    <h1 class="page-head__title" style="font-size:var(--step-3);max-width:none"><span class="mask"><span>Let's create</span></span><span class="mask"><span>something together.</span></span></h1>
+    <p class="page-head__lede reveal">We are currently accepting new design collaborations and
       inquiries. We look forward to hearing from you.</p>
   </div>
 
@@ -91,7 +92,7 @@
         please get in touch.</p>
     </div>
 
-    <div class="channels">
+    <div class="channels" data-stagger>
 
       <a class="channel" href="https://wa.me/918762201366" rel="noopener">
         <span class="channel__label">
@@ -132,6 +133,13 @@
     </div>
   </section>
 
+  <div class="marquee marquee--sm" aria-hidden="true">
+    <div class="marquee__track">
+      <div class="marquee__group"><span class="marquee__item">Design collaborations</span><span class="marquee__item">Inquiries</span><span class="marquee__item">Conversations</span></div>
+      <div class="marquee__group"><span class="marquee__item">Design collaborations</span><span class="marquee__item">Inquiries</span><span class="marquee__item">Conversations</span></div>
+    </div>
+  </div>
+
 </main>
 
 <footer class="site-footer">
@@ -167,5 +175,6 @@
 </footer>
 
 <script src="js/main.js" defer></script>
+<script src="js/motion.js" defer></script>
 </body>
 </html>

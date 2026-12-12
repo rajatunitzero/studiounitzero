@@ -1,0 +1,112 @@
+/* Studio Unit Zero — motion layer (Home + Contact).
+   Loaded after main.css. Uses the existing tokens only. All movement is
+   disabled under prefers-reduced-motion; content is never hidden without JS. */
+
+/* ── cover extras ─────────────────────────────────────────────────────── */
+.home-cover__img { transform: scale(1.08); transition: opacity 1s var(--ease), transform 7s linear; will-change: opacity, transform; }
+.home-cover__img.is-active { transform: scale(1); }
+
+.cover-ui { position: absolute; inset: auto 0 0 0; z-index: 2; pointer-events: none;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 var(--gutter) clamp(1.25rem, 3vw, 2rem); color: var(--white);
+  font-family: var(--font-mono); font-size: var(--step--2); letter-spacing: var(--tracking-wider); text-transform: uppercase; }
+.cover-ui::before { content: ""; position: absolute; inset: auto 0 0 0; height: 40%; z-index: -1;
+  background: linear-gradient(to top, rgba(13,15,18,.45), rgba(13,15,18,0)); }
+.cover-cue { display: flex; align-items: center; gap: var(--sp-2); }
+.cover-cue i { display: block; width: 1px; height: 44px; background: rgb(255 255 255 / .35); position: relative; overflow: hidden; }
+.cover-cue i::after { content: ""; position: absolute; left: 0; top: -100%; width: 1px; height: 100%; background: var(--white); animation: cue 2.2s var(--ease) infinite; }
+@keyframes cue { to { top: 100%; } }
+.cover-count { display: flex; align-items: center; gap: var(--sp-2); }
+.cover-count b { font-weight: 400; min-width: 2.4em; text-align: right; }
+.cover-bar { width: clamp(60px, 12vw, 140px); height: 1px; background: rgb(255 255 255 / .35); position: relative; overflow: hidden; }
+.cover-bar::after { content: ""; position: absolute; inset: 0; background: var(--white); transform-origin: left; transform: scaleX(var(--p, 0)); }
+.home-cover { touch-action: pan-y; }
+
+/* ── marquee ──────────────────────────────────────────────────────────── */
+.marquee { overflow: hidden; border-block: 1px solid var(--rule); background: var(--paper); user-select: none; }
+.marquee__track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+.marquee:hover .marquee__track { animation-play-state: paused; }
+.marquee__group { display: flex; flex-shrink: 0; align-items: center; }
+.marquee__item { padding: clamp(1rem, 2.4vw, 1.75rem) clamp(1.25rem, 3vw, 2.5rem); font-size: var(--step-3); letter-spacing: -0.03em; font-weight: 400; white-space: nowrap; }
+.marquee__item + .marquee__item::before { content: ""; display: inline-block; width: .38em; height: .38em; margin-right: clamp(1.25rem, 3vw, 2.5rem); background: var(--accent); border-radius: 50%; vertical-align: middle; position: relative; top: -.06em; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee--sm .marquee__item { font-size: var(--step-1); }
+.marquee--sm .marquee__track { animation-duration: 30s; animation-direction: reverse; }
+
+/* ── scroll-scrubbed statement ────────────────────────────────────────── */
+.scrub { font-size: var(--step-3); font-weight: 400; line-height: 1.22; letter-spacing: -0.03em; max-width: 26ch; color: var(--ink); text-wrap: balance; }
+.scrub--wide { max-width: 32ch; }
+.js .scrub .w { opacity: .14; transition: opacity .35s var(--ease); }
+.js .scrub .w.on { opacity: 1; }
+.scrub .w.acc.on { color: var(--accent); }
+
+/* section marker (numbered, like the reference) */
+.marker { display: flex; align-items: center; gap: var(--sp-2); font-family: var(--font-mono); font-size: var(--step--2);
+  text-transform: uppercase; letter-spacing: var(--tracking-wider); color: var(--ink-muted); margin-bottom: var(--sp-4); }
+.marker b { font-weight: 400; color: var(--accent); }
+.marker::after { content: ""; flex: 1; height: 1px; background: var(--rule); transform-origin: left; }
+.js .marker::after { transform: scaleX(0); transition: transform 1.1s var(--ease); }
+.js .marker.is-in::after { transform: none; }
+
+/* ── approach list ────────────────────────────────────────────────────── */
+.approach { display: grid; }
+.approach__row { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--sp-3); align-items: baseline;
+  padding-block: clamp(1.1rem, 2.4vw, 1.9rem); position: relative; color: var(--ink); transition: padding var(--dur) var(--ease), color var(--dur) var(--ease); }
+.approach__row::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--rule); transform-origin: left; }
+.js .approach__row::before { transform: scaleX(0); transition: transform 1.1s var(--ease); }
+.js .approach__row.is-in::before { transform: none; }
+.approach__row:last-child { border-bottom: 1px solid var(--rule); }
+.approach__row b { font-family: var(--font-mono); font-size: var(--step--1); font-weight: 400; color: var(--accent); }
+.approach__row h3 { font-size: var(--step-2); font-weight: 400; letter-spacing: -0.02em; transition: transform var(--dur) var(--ease), color var(--dur-fast) var(--ease); }
+.approach__row p { color: var(--ink-muted); font-size: var(--step-0); max-width: 44ch; }
+.approach__row:hover h3 { transform: translateX(.6rem); color: var(--accent); }
+@media (max-width: 720px) { .approach__row { grid-template-columns: 2.4rem 1fr; } .approach__row p { grid-column: 2; } }
+
+/* ── call-out link ────────────────────────────────────────────────────── */
+.bigcta { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding-block: clamp(2.5rem, 7vw, 5rem);
+  font-size: var(--step-4); letter-spacing: -0.035em; line-height: 1.05; border-top: 1px solid var(--rule); }
+.bigcta span { transition: transform var(--dur-slow) var(--ease), color var(--dur) var(--ease); }
+.bigcta svg { width: clamp(36px, 6vw, 72px); height: auto; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.5; transition: transform var(--dur-slow) var(--ease); }
+.bigcta:hover span { color: var(--accent); transform: translateX(.4rem); }
+.bigcta:hover svg { transform: translateX(.6rem); color: var(--accent); }
+
+/* ── line-mask heading reveal ─────────────────────────────────────────── */
+.mask { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
+.mask > span { display: block; }
+.js .mask > span { transform: translateY(110%); transition: transform 1s var(--ease); }
+.js .is-in .mask > span, .js .mask.is-in > span { transform: none; }
+.js .mask:nth-child(2) > span { transition-delay: .1s; }
+
+/* ── contact ──────────────────────────────────────────────────────────── */
+.unveil { overflow: hidden; }
+.unveil img { transform: scale(var(--s, 1.12)) translate3d(0, var(--y, 0px), 0); will-change: transform; }
+.js .unveil { clip-path: inset(0 0 100% 0); transition: clip-path 1.2s var(--ease); }
+.js .unveil.is-in { clip-path: inset(0); }
+[data-gate] { touch-action: manipulation; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+[data-gate] img { -webkit-user-drag: none; user-select: none; }
+
+.js .channels .channel { opacity: 0; transform: translateY(18px); transition: opacity .8s var(--ease), transform .8s var(--ease), background var(--dur) var(--ease); }
+.js .channels.is-in .channel { opacity: 1; transform: none; }
+.js .channels.is-in .channel:nth-child(2) { transition-delay: .08s, .08s, 0s; }
+.js .channels.is-in .channel:nth-child(3) { transition-delay: .16s, .16s, 0s; }
+.js .channels.is-in .channel:nth-child(4) { transition-delay: .24s, .24s, 0s; }
+.channel__label svg { transition: transform var(--dur) var(--ease); }
+.channel:hover .channel__label svg { transform: scale(1.35); color: var(--accent); }
+.channel::after { content: "↗"; position: absolute; top: clamp(1.5rem, 4vw, 2.5rem); right: clamp(1.5rem, 4vw, 2.5rem); opacity: 0; transform: translate(-6px, 6px); transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); color: var(--accent); }
+.channel { position: relative; }
+.channel:hover::after { opacity: 1; transform: none; }
+
+/* gate flash (very subtle) */
+.gate-fade { position: fixed; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; z-index: 9999; transition: opacity .35s var(--ease); }
+.gate-fade.on { opacity: 1; }
+
+/* ── reduced motion ───────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .home-cover__img, .home-cover__img.is-active { transform: none; transition: none; }
+  .marquee__track, .cover-cue i::after { animation: none; }
+  .js .scrub .w { opacity: 1; }
+  .js .mask > span, .js .channels .channel { transform: none; opacity: 1; }
+  .js .unveil { clip-path: none; }
+  .unveil img { transform: none; }
+  .js .marker::after, .js .approach__row::before { transform: none; }
+}

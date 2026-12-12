@@ -58,23 +58,54 @@
       cover.querySelectorAll(".home-cover__img")
     );
     var activeIndex = 0;
+    var timer = null;
+    var counter = cover.querySelector("[data-cover-n]");
+    var bar = cover.querySelector("[data-cover-bar]");
 
-    var advance = function () {
-      var next = (activeIndex + 1) % frames.length;
+    var pad = function (n) {
+      return (n < 10 ? "0" : "") + n;
+    };
+
+    var go = function (next) {
+      next = (next + frames.length) % frames.length;
+      if (next === activeIndex) return;
+      var img = frames[next];
+      if (img.loading === "lazy") img.loading = "eager";
       frames[activeIndex].classList.remove("is-active");
-      frames[next].classList.add("is-active");
+      img.classList.add("is-active");
       activeIndex = next;
-      scheduleNext();
+      if (counter) counter.textContent = pad(next + 1);
+      if (bar) bar.style.setProperty("--p", String((next + 1) / frames.length));
     };
 
     var scheduleNext = function () {
-      var delay = 2000 + Math.random() * 1000; // 2-3s
-      setTimeout(advance, delay);
+      clearTimeout(timer);
+      if (reduceMotion || frames.length < 2 || document.hidden) return;
+      timer = setTimeout(function () {
+        go(activeIndex + 1);
+        scheduleNext();
+      }, 3200 + Math.random() * 1200); // 3.2-4.4s
     };
 
-    if (!reduceMotion && frames.length > 1) {
-      scheduleNext();
-    }
+    if (bar) bar.style.setProperty("--p", String(1 / frames.length));
+    scheduleNext();
+    document.addEventListener("visibilitychange", scheduleNext);
+
+    /* swipe / drag to change slide (touch, pen and mouse) */
+    var sx = null, sy = 0;
+    cover.addEventListener("pointerdown", function (e) {
+      sx = e.clientX; sy = e.clientY;
+    });
+    cover.addEventListener("pointerup", function (e) {
+      if (sx === null) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      sx = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        go(activeIndex + (dx < 0 ? 1 : -1));
+        scheduleNext();
+      }
+    });
+    cover.addEventListener("pointercancel", function () { sx = null; });
   }
 
   /* ── work filter ────────────────────────────────────────────────────── */
@@ -188,6 +219,52 @@
     );
     targets.forEach(function (el) {
       io.observe(el);
+    });
+  }
+
+  /* ── studio door ──────────────────────────────────────────────────────
+     Desktop: type S-U-Z (no visible link). Touch (iPad / phone): double-tap
+     the picture on the Contact page. One constant below sets the target. */
+
+  var STUDIO_CONSOLE_URL = "https://studio.studiounitzero.in";
+
+  var openDoor = function () {
+    var veil = document.createElement("div");
+    veil.className = "gate-fade";
+    veil.style.cssText = "position:fixed;inset:0;background:#fff;opacity:0;z-index:9999;transition:opacity .3s";
+    document.body.appendChild(veil);
+    requestAnimationFrame(function () { veil.style.opacity = "1"; });
+    setTimeout(function () { location.href = STUDIO_CONSOLE_URL; }, 320);
+  };
+
+  var seq = "", seqAt = 0;
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    var t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (!e.key || e.key.length !== 1) return;
+    var now = Date.now();
+    if (now - seqAt > 1500) seq = "";
+    seqAt = now;
+    seq = (seq + e.key.toLowerCase()).slice(-3);
+    if (seq === "suz") { seq = ""; openDoor(); }
+  });
+
+  var gate = document.querySelector("[data-gate]");
+  if (gate) {
+    var lastTap = 0, lx = 0, ly = 0;
+    gate.addEventListener("pointerup", function (e) {
+      if (e.pointerType === "mouse") return;
+      var now = Date.now();
+      if (now - lastTap < 400 && Math.abs(e.clientX - lx) < 40 && Math.abs(e.clientY - ly) < 40) {
+        lastTap = 0;
+        openDoor();
+      } else {
+        lastTap = now; lx = e.clientX; ly = e.clientY;
+      }
+    });
+    gate.addEventListener("dblclick", function () {
+      if (window.matchMedia("(pointer: coarse)").matches) openDoor();
     });
   }
 
