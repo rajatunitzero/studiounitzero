@@ -203,7 +203,7 @@
   var build = function (kind) {
     var st = [], fl = [], R = rng(kind * 13 + 5);
     var wob = function (p) { return [p[0] + (R() - .5) * .004, p[1] + (R() - .5) * .004]; };
-    var L = function (a, b, c, d, w, al) { var n = Math.max(1, Math.round(Math.hypot(c - a, d - b) / .08)), pts = [], i; for (i = 0; i <= n; i++) pts.push(wob([a + (c - a) * i / n, b + (d - b) * i / n])); st.push({ p: pts, w: w || 1, a: al || 1 }); };
+    var L = function (a, b, c, d, w, al, dash) { var n = Math.max(1, Math.round(Math.hypot(c - a, d - b) / .08)), pts = [], i; for (i = 0; i <= n; i++) pts.push(wob([a + (c - a) * i / n, b + (d - b) * i / n])); st.push({ p: pts, w: w || 1, a: al || 1, d: dash }); };
     var P = function (pts, w, al) { for (var i = 1; i < pts.length; i++) L(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], w, al); };
     var Rc = function (x, y, w, h, lw, al) { P([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], lw, al); };
     var F = function (pts, col) { fl.push({ p: pts, c: col }); };
@@ -214,6 +214,7 @@
       var f = []; for (var j2 = 0; j2 < 14; j2++) { var a2 = j2 / 14 * Math.PI * 2; f.push([x + Math.cos(a2) * s * .42, y - s * .8 + Math.sin(a2) * s * .32]); } F(f, col || "rgba(105,140,80,.26)");
     };
     var person = function (x, y, h) { var hr = h * .09; var pts = [], j; for (j = 0; j <= 8; j++) pts.push([x + Math.cos(j / 8 * 6.3) * hr, y - h + hr + Math.sin(j / 8 * 6.3) * hr]); st.push({ p: pts, w: .8, a: .8 }); L(x, y - h + hr * 2, x, y - h * .42, 1); L(x, y - h * .42, x - h * .1, y, 1); L(x, y - h * .42, x + h * .1, y, 1); L(x - h * .16, y - h * .72, x + h * .16, y - h * .72, .9); };
+    var arc = function (cx, cy, r, a0, a1, w) { var pts = [], n = 10, j; for (j = 0; j <= n; j++) { var a = a0 + (a1 - a0) * j / n; pts.push([cx + Math.cos(a) * r * .66, cy + Math.sin(a) * r]); } st.push({ p: pts, w: w || .8, a: .8 }); };
     var gl = "rgba(224,166,58,.30)", wood = "rgba(150,100,55,.34)";
 
     if (kind === 0) {               /* open pavilion, sloping roof */
@@ -249,7 +250,42 @@
       tops.forEach(function (tp, idx) { var cx = (tp.top[0][0] + tp.top[2][0]) / 2, cy = (tp.top[0][1] + tp.top[2][1]) / 2; tree(cx, cy + .01, .15, idx % 2 ? "rgba(105,140,80,.26)" : "rgba(140,150,70,.26)"); });
       tree(.12, .9, .3); tree(.9, .92, .28); person(.3, .93, .07); person(.4, .96, .07); person(.62, .95, .07); person(.74, .92, .07);
       L(.04, .96, .96, .96, .8, .5);
-    } else {                        /* section, poché */
+    } else if (kind === 4) {        /* exploded layers diagram */
+      var iso4 = function (x, z, y) { return [.5 + (x - z) * .5, .9 + (x + z) * .25 - y]; };
+      var slab = function (y0, h, w, d, col) {
+        var a = iso4(.5 - w / 2, .5 - d / 2, y0 + h), b2 = iso4(.5 + w / 2, .5 - d / 2, y0 + h), c = iso4(.5 + w / 2, .5 + d / 2, y0 + h), e = iso4(.5 - w / 2, .5 + d / 2, y0 + h);
+        var e0 = iso4(.5 - w / 2, .5 + d / 2, y0), c0 = iso4(.5 + w / 2, .5 + d / 2, y0), b0 = iso4(.5 + w / 2, .5 - d / 2, y0);
+        P([a, b2, c, e, a], 1.3); L(e[0], e[1], e0[0], e0[1], 1.2); L(c[0], c[1], c0[0], c0[1], 1.2); P([e0, c0, b0], 1.2); F([a, b2, c, e], col);
+        return [a, b2, c, e];
+      };
+      var lv = [0, .13, .26, .39, .54, .68];
+      slab(lv[0], .025, .66, .52, "rgba(120,120,120,.18)");
+      var f1 = slab(lv[1], .02, .6, .48, "rgba(224,166,58,.26)");
+      for (var gx = 0; gx < 3; gx++) for (var gz = 0; gz < 3; gz++) { var p0 = iso4(.26 + gx * .24, .28 + gz * .22, lv[1] + .02), p1 = iso4(.26 + gx * .24, .28 + gz * .22, lv[3]); L(p0[0], p0[1], p1[0], p1[1], 1.1); }
+      slab(lv[3], .02, .6, .48, "rgba(224,166,58,.26)");
+      var wl = iso4(.5, .5, 0);
+      var o1 = iso4(.2, .77, lv[4]), o2 = iso4(.8, .77, lv[4]), o3 = iso4(.8, .77, lv[4] + .1), o4 = iso4(.2, .77, lv[4] + .1), o5 = iso4(.8, .23, lv[4]), o6 = iso4(.8, .23, lv[4] + .1);
+      P([o1, o2, o3, o4, o1], 1.2); P([o2, o5, o6, o3], 1.2); F([o1, o2, o3, o4], "rgba(110,150,200,.2)");
+      for (var mm = 1; mm < 6; mm++) { L(o1[0] + (o2[0] - o1[0]) * mm / 6, o1[1] + (o2[1] - o1[1]) * mm / 6, o4[0] + (o3[0] - o4[0]) * mm / 6, o4[1] + (o3[1] - o4[1]) * mm / 6, .6, .7); }
+      slab(lv[5], .025, .72, .58, "rgba(150,100,55,.32)");
+      [[.2, .77], [.8, .77], [.8, .23], [.2, .23]].forEach(function (c) { var q0 = iso4(c[0], c[1], lv[0] + .03), q1 = iso4(c[0], c[1], lv[5]); L(q0[0], q0[1], q1[0], q1[1], .7, .7, 1); });
+    } else if (kind === 5) {        /* plan, poché and furniture */
+      var asp = .66;
+      var X = function (x) { return x; }, Rr = function (x, y, w, h, lw) { Rc(x, y, w, h * 1, lw); };
+      Rc(.1, .12, .8, .76, 1.8); Rc(.115, .145, .77, .7, .8);
+      hatch(.1, .12, .8, .033, .02, .7);
+      L(.4, .145, .4, .55, 1.4); L(.4, .55, .5, .55, 1.4); L(.58, .55, .88, .55, 1.4); L(.68, .55, .68, .845, 1.4); L(.4, .55, .4, .62, 1.4); L(.7, .145, .7, .38, 1.4); L(.7, .46, .7, .55, 1.4);
+      arc(.4, .62, .07, -Math.PI / 2, 0); arc(.7, .46, .06, Math.PI / 2, Math.PI); arc(.54, .55, .06, 0, Math.PI / 2);
+      F([[.115, .145], [.4, .145], [.4, .845], [.115, .845]], "rgba(224,166,58,.2)"); F([[.4, .145], [.7, .145], [.7, .55], [.4, .55]], "rgba(105,140,80,.2)"); F([[.7, .145], [.885, .145], [.885, .55], [.7, .55]], "rgba(110,150,200,.2)"); F([[.4, .55], [.885, .55], [.885, .845], [.4, .845]], "rgba(150,150,150,.16)");
+      Rc(.45, .2, .16, .13, 1); Rc(.45, .2, .16, .03, .7); Rc(.46, .22, .06, .04, .6); Rc(.54, .22, .06, .04, .6);
+      Rc(.74, .2, .12, .09, .9); L(.74, .34, .86, .34, 1);
+      Rc(.16, .2, .18, .07, 1); Rc(.16, .2, .07, .07, .7);
+      Rc(.16, .6, .24, .2, .8); arc(.28, .7, .06, 0, Math.PI * 2, 1); [[.28, .62], [.28, .78], [.2, .7], [.36, .7]].forEach(function (c) { Rc(c[0] - .018, c[1] - .02, .036, .04, .7); });
+      for (var t2 = 0; t2 < 7; t2++) L(.74, .58 + t2 * .03, .84, .58 + t2 * .03, .8); Rc(.74, .58, .1, .21, 1);
+      [[.1, .12], [.4, .12], [.7, .12], [.9, .12], [.1, .55], [.4, .55], [.7, .55], [.9, .55], [.1, .88], [.4, .88], [.7, .88], [.9, .88]].forEach(function (c) { Rc(c[0] - .012, c[1] - .016, .024, .032, .9); });
+      L(.02, .5, .1, .5, 1.6); L(.9, .36, .98, .36, 1.6);
+
+    } else if (kind === 3) {                        /* section, poché */
       L(.02, .84, .98, .84, 1.3);
       Rc(.12, .22, .76, .62, 1.3); L(.12, .5, .88, .5, 2); L(.12, .22, .5, .12, 1.8); L(.5, .12, .88, .22, 1.8);
       Rc(.1, .22, .02, .62, 1); hatch(.1, .22, .02, .62, .02, .8); Rc(.88, .22, .02, .62, 1); hatch(.88, .22, .02, .62, .02, .8);
@@ -269,7 +305,7 @@
     W = stage.clientWidth; H = stage.clientHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cv.style.opacity = 1;
-    var bw = W * .76, bh = Math.min(H * .66, bw * .66);
+    var bw = Math.min(W * .8, H * .8 / .66), bh = bw * .66;
     box = { x: (W - bw) / 2, y: (H - bh) / 2 + H * .01, w: bw, h: bh };
   };
 
@@ -285,7 +321,7 @@
   var ring = function (x, y, r, k) { ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); ctx.stroke(); };
 
   var frame = function (T) {
-    var D = 12, cyc = Math.floor(T / D), u = (T % D) / D, k = cyc % 4;
+    var D = 12, cyc = Math.floor(T / D), u = (T % D) / D, k = cyc % 6;
     if (!SK[k]) SK[k] = build(k);
     var sk = SK[k];
     var dark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -310,79 +346,11 @@
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     for (var i = 0; i < sk.st.length && want > 0; i++) {
       var s = sk.st[i], kk = clamp(want / s.l);
-      ctx.strokeStyle = "rgba(" + ink + "," + (.8 * s.a) + ")"; ctx.lineWidth = s.w * .95;
+      ctx.strokeStyle = "rgba(" + ink + "," + (.8 * s.a) + ")"; ctx.lineWidth = s.w * .95; ctx.setLineDash(s.d ? [4, 4] : []);
       line(s.p.map(function (q) { return [b.x + q[0] * b.w, b.y + q[1] * b.h]; }), kk);
       want -= s.l;
     }
-    ctx.lineWidth = 1;
-
-    ctx.strokeStyle = "rgba(" + ink + "," + la + ")"; ctx.fillStyle = "rgba(" + ink + "," + Math.min(.8, la * 1.6) + ")";
-    ctx.font = "500 " + (px - 1) + "px 'Glacial Indifference', 'Gill Sans MT', Helvetica, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "center";
-
-    ax.forEach(function (x, i) { line([[x, b.y - b.h * .13], [x, b.y + b.h * 1.12]], lk); if (lk > .6) { ring(x, b.y - b.h * .13 - px, px, 1); ctx.fillText("ABC"[i], x, b.y - b.h * .13 - px + .5); } });
-    ay.forEach(function (y, i) { line([[b.x - b.w * .08, y], [b.x + b.w * 1.06, y]], lk * .8); if (lk > .6) { ring(b.x - b.w * .08 - px, y, px, 1); ctx.fillText(String(i + 1), b.x - b.w * .08 - px, y + .5); } });
-
-    var dy = b.y + b.h * 1.12 + px * 1.6;
-    if (dy < H - 6) {
-      line([[ax[0], dy], [ax[2], dy]], lk);
-      ax.forEach(function (x) { line([[x - 4, dy + 4], [x + 4, dy - 4]], lk); });
-      if (lk > .7) for (var q = 0; q < 2; q++) ctx.fillText(String(Math.round((3000 + R() * 3000) / 50) * 50), (ax[q] + ax[q + 1]) / 2, dy - px * .8);
-    }
-    var lx = b.x + b.w * 1.06 + px * 1.4;
-    if (lx < W - 30) {
-      line([[lx, ay[0]], [lx, ay[2]]], lk);
-      ay.forEach(function (y, i) { line([[lx - 6, y], [lx + 6, y]], lk); if (lk > .7) { ctx.textAlign = "left"; ctx.fillText("+" + (i * 3.3).toFixed(2), lx + 9, y - 1); ctx.textAlign = "center"; } });
-    }
-    var sx = ax[1] + (R() - .5) * b.w * .3;
-    ctx.save(); ctx.setLineDash([9, 5, 2, 5]); ctx.strokeStyle = "rgba(" + acc + "," + la * 1.3 + ")"; line([[sx, b.y - b.h * .06], [sx, b.y + b.h * 1.05]], lk); ctx.restore();
-    if (lk > .8) { ctx.strokeStyle = "rgba(" + acc + "," + la * 1.4 + ")"; ctx.fillStyle = "rgba(" + acc + "," + la * 1.6 + ")"; [b.y - b.h * .06 - px, b.y + b.h * 1.05 + px].forEach(function (y) { ring(sx, y, px * .85, 1); ctx.fillText("A", sx, y + .5); }); ctx.fillStyle = "rgba(" + ink + "," + Math.min(.8, la * 1.6) + ")"; }
-
-    /* notes with leaders */
-    var nk = ease(clamp((u - .45) / .2)) * (1 - out);
-    if (nk > 0) {
-      for (var n = 0; n < 3; n++) {
-        var left = n % 2 === 0, tx = b.x + b.w * (.22 + R() * .56), ty = b.y + b.h * (.35 + R() * .45);
-        var nar = W < 500, ex = left ? b.x + b.w * (nar ? .3 : .1) : b.x + b.w * (nar ? .72 : .9), ey = ty - b.h * (.12 + R() * .14);
-        ctx.strokeStyle = "rgba(" + acc + "," + nk * .85 + ")"; ctx.fillStyle = "rgba(" + acc + "," + nk + ")";
-        line([[tx, ty], [ex + (left ? b.w * .06 : -b.w * .06), ey], [ex, ey]], nk);
-        ctx.beginPath(); ctx.arc(tx, ty, 2.4, 0, 7); ctx.fill();
-        ctx.textAlign = left ? "right" : "left"; ctx.fillText(NOTES[(cyc * 3 + n * 4 + 1) % NOTES.length], ex + (left ? -5 : 5), ey - 1);
-      }
-      ctx.textAlign = "center";
-    }
-
-    /* sheet details */
-    var sh = ease(clamp((u - .2) / .22)) * (1 - out);
-    if (sh > 0) {
-      var m = 14, tw = Math.min(W * .24, 150);
-      ctx.save(); ctx.globalAlpha = sh;
-      ctx.textAlign = "left"; ctx.fillStyle = "rgba(" + ink + ",.85)"; ctx.font = "700 " + (px + 1) + "px 'Glacial Indifference', Helvetica, sans-serif";
-      ctx.fillText("STUDIO UNIT ZERO", m, m + px * .6);
-      ctx.strokeStyle = "rgba(" + ink + ",.5)"; ctx.lineWidth = 1; line([[m, m + px * 1.8], [m + tw, m + px * 1.8]], 1);
-      ctx.fillStyle = "rgba(" + ink + ",.22)";
-      var rr = rng(cyc + 31); for (var q2 = 0; q2 < 4; q2++) ctx.fillRect(m, m + px * 2.8 + q2 * 6, tw * (.45 + rr() * .5), 2);
-      ctx.fillStyle = "#e0a63a"; ctx.fillRect(m, m + px * 2.8 + 30, 16, 9);
-      ctx.fillStyle = "rgba(" + ink + ",.6)"; ctx.font = "500 " + (px - 2) + "px 'Glacial Indifference', Helvetica, sans-serif"; ctx.fillText("SHEET 0" + (k + 1), m + 22, m + px * 2.8 + 35);
-      if (W > 500) {
-        var pw = Math.min(W * .15, 100), ph = pw * .72, pxx = W - pw - m, pyy = m + 2;
-        ctx.strokeStyle = "rgba(" + ink + ",.55)"; ctx.lineWidth = 1.4;
-        line([[pxx, pyy], [pxx + pw, pyy], [pxx + pw, pyy + ph], [pxx, pyy + ph], [pxx, pyy]], sh);
-        ctx.lineWidth = .8;
-        line([[pxx + pw * .38, pyy], [pxx + pw * .38, pyy + ph * .55]], sh); line([[pxx + pw * .38, pyy + ph * .55], [pxx + pw, pyy + ph * .55]], sh); line([[pxx + pw * .68, pyy + ph * .55], [pxx + pw * .68, pyy + ph]], sh);
-        ctx.beginPath(); ctx.arc(pxx + pw * .38, pyy + ph * .8, pw * .1, -Math.PI / 2, 0); ctx.stroke();
-        ctx.beginPath(); ctx.arc(pxx + pw * .68, pyy + ph * .55, pw * .09, 0, Math.PI / 2); ctx.stroke();
-        ctx.fillStyle = "rgba(" + ink + ",.6)"; ctx.textAlign = "right"; ctx.fillText("PLAN 1:100", pxx + pw, pyy + ph + px * 1.1); ctx.textAlign = "left";
-      }
-      var by = H - m - 26; ctx.fillStyle = "rgba(" + ink + ",.2)";
-      for (var z = 0; z < 5; z++) ctx.fillRect(m, by + z * 5, tw * (.35 + rr() * .6), 1.6);
-      ctx.restore();
-    }
-
-    /* scale bar */
-    ctx.strokeStyle = "rgba(" + ink + "," + la + ")"; ctx.fillStyle = "rgba(" + ink + "," + Math.min(.8, la * 1.6) + ")"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-    ctx.font = "500 " + (px - 1) + "px 'Glacial Indifference', Helvetica, sans-serif";
-    var sy = H - px * 1.6, sx0 = b.x + b.w * .45;
-    if (sy > b.y + b.h * 1.12 + px * 3) { ctx.fillRect(sx0, sy - 1.5, 22, 3); ctx.fillRect(sx0 + 44, sy - 1.5, 22, 3); line([[sx0, sy], [sx0 + 88, sy]], lk); ctx.fillText("0   1   2   3  m", sx0 + 94, sy); }
+    ctx.lineWidth = 1; ctx.setLineDash([]);
   };
 
   size();
