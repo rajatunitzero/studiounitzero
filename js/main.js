@@ -312,7 +312,7 @@
 
   var foot = document.querySelector(".site-footer");
   var brandLink = document.querySelector(".brand");
-  if (foot && brandLink && !/contact\.html$/.test(location.pathname)) {
+  if (foot && brandLink && !document.body.classList.contains("fixed")) {
     var base = (brandLink.getAttribute("href") || "index.html").replace(/index\.html$/, "");
     var cta = document.createElement("section");
     cta.className = "cta-soft";

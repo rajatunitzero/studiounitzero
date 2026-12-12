@@ -41,7 +41,7 @@
 <script>document.documentElement.classList.add("js");(function(){var h=new Date().getHours();document.documentElement.setAttribute("data-theme",h>=6&&h<18?"light":"dark")})()</script>
 </head>
 
-<body>
+<body class="fixed">
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
@@ -62,39 +62,21 @@
 </header>
 
 <main id="main">
-
-  <div class="wrap" style="padding-top:calc(var(--header-h) + clamp(2rem, 5vw, 3rem))">
-    <figure class="shot shot--full unveil" data-gate data-parallax>
-      <img src="img/contact/01-1200.webp"
-           srcset="img/contact/01-800.webp 800w,
-                   img/contact/01-1200.webp 1200w,
-                   img/contact/01-1600.webp 1600w,
-                   img/contact/01-1672.webp 1672w"
-           sizes="100vw"
-           width="1672" height="941" loading="lazy" decoding="async"
-           alt="Illustrated study of a modern waterfront house, with plan and elevation sketches overlaid">
-    </figure>
-  </div>
-
-  <div class="wrap page-head" style="padding-top:clamp(2rem, 5vw, 3rem)">
-    <h1 class="page-head__title" style="font-size:var(--step-3);max-width:none"><span class="mask"><span>Let's create</span></span><span class="mask"><span>something together.</span></span></h1>
-    <p class="page-head__lede reveal">We are currently accepting new design collaborations and
-      inquiries. We look forward to hearing from you.</p>
-  </div>
-
-  <section class="wrap section--tight" style="padding-top:0">
-    <div class="prose prose--lead" style="margin-bottom:var(--sp-6)">
-      <p>We'd love to help you through design!</p>
-      <p>Open to conversations, design collaborations, inquiries. For general information,
-        please get in touch.</p>
-    </div>
-
-    <div class="contact-actions">
-      <a class="btn-pill" href="https://wa.me/918762201366" rel="noopener">Message on WhatsApp</a>
-      <a class="btn-pill btn-pill--ghost" href="mailto:studiounitzero@gmail.com">Send an email</a>
-    </div>
-
-    <div class="channels" data-stagger>
+  <div class="contact-fixed">
+    <div class="contact-left">
+      <h1 class="page-head__title contact-title"><span class="mask"><span>Let's create</span></span><span class="mask"><span>something together.</span></span></h1>
+      <p class="contact-lede">We are currently accepting new design collaborations and
+        inquiries. We look forward to hearing from you.</p>
+      <div class="prose prose--lead contact-prose">
+        <p>We'd love to help you through design!</p>
+        <p>Open to conversations, design collaborations, inquiries. For general information,
+          please get in touch.</p>
+      </div>
+      <div class="contact-actions">
+        <a class="btn-pill" href="https://wa.me/918762201366" rel="noopener">Message on WhatsApp</a>
+        <a class="btn-pill btn-pill--ghost" href="mailto:studiounitzero@gmail.com">Send an email</a>
+      </div>
+      <div class="channels" data-stagger>
 
       <a class="channel" href="https://wa.me/918762201366" rel="noopener">
         <span class="channel__label">
@@ -133,15 +115,18 @@
       </a>
 
     </div>
-  </section>
-
-  <div class="marquee marquee--sm" aria-hidden="true">
-    <div class="marquee__track">
-      <div class="marquee__group"><span class="marquee__item">Design collaborations</span><span class="marquee__item">Inquiries</span><span class="marquee__item">Conversations</span></div>
-      <div class="marquee__group"><span class="marquee__item">Design collaborations</span><span class="marquee__item">Inquiries</span><span class="marquee__item">Conversations</span></div>
     </div>
+    <figure class="contact-fig unveil" data-gate data-parallax>
+      <img src="img/contact/01-1200.webp"
+           srcset="img/contact/01-800.webp 800w,
+                   img/contact/01-1200.webp 1200w,
+                   img/contact/01-1600.webp 1600w,
+                   img/contact/01-1672.webp 1672w"
+           sizes="(max-width: 820px) 100vw, 50vw"
+           width="1672" height="941" loading="lazy" decoding="async"
+           alt="Illustrated study of a modern waterfront house, with plan and elevation sketches overlaid">
+    </figure>
   </div>
-
 </main>
 
 <footer class="site-footer">
