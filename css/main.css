@@ -1324,3 +1324,13 @@ body.fixed .banner { flex: 0 0 clamp(240px, 68%, 720px); }
   body.fixed:has(.about-fixed) main { height: auto; min-height: 100svh; overflow: visible; }
   .about-fixed { flex: none; }
 }
+
+
+/* Enquire now: the one solid button in the menu */
+.nav .nav__cta, body.has-hero .site-header:not(.is-solid) .nav .nav__cta { background: var(--accent); color: #fff; margin-left: .35rem; }
+.nav .nav__cta:hover, body.has-hero .site-header:not(.is-solid) .nav .nav__cta:hover { background: var(--accent); color: #fff; opacity: .88; }
+@media (max-width: 860px) { .nav .nav__cta { margin-left: 0; text-align: center; } }
+
+/* footer · Enquire now */
+.site-footer .footer-enquire { display: inline-block; margin-top: var(--sp-2); padding: .65rem 1.3rem; border-radius: 999px; background: var(--accent); color: #fff; font-size: var(--step--1); letter-spacing: .04em; text-decoration: none; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.site-footer .footer-enquire:hover { opacity: .88; transform: translateY(-2px); color: #fff; }
