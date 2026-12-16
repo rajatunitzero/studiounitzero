@@ -1334,3 +1334,18 @@ body.fixed .banner { flex: 0 0 clamp(240px, 68%, 720px); }
 /* footer · Enquire now */
 .site-footer .footer-enquire { display: inline-block; margin-top: var(--sp-2); padding: .65rem 1.3rem; border-radius: 999px; background: var(--accent); color: #fff; font-size: var(--step--1); letter-spacing: .04em; text-decoration: none; transition: opacity .3s var(--ease), transform .3s var(--ease); }
 .site-footer .footer-enquire:hover { opacity: .88; transform: translateY(-2px); color: #fff; }
+
+/* Enquire now (top menu): a smaller button */
+.nav .nav__cta, body.has-hero .site-header:not(.is-solid) .nav .nav__cta { font-size: .68rem; padding: .28rem .85rem; line-height: 1.5; letter-spacing: .08em; }
+.nav .nav__cta::after { display: none; }
+
+/* Projects page: every tile in the grid is one of two columns, on every screen */
+.work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 2.5rem) clamp(.75rem, 2vw, 2rem); }
+@media (max-width: 640px) { .work-card__title { font-size: var(--step-0); } .work-card__place { font-size: var(--step--1); } }
+
+/* Project pages: the photographs run in two columns, one photograph per column (no single full-width shots) */
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.75rem, 2vw, 2rem); align-items: start; }
+.gallery .shot--duo { display: contents; }
+.gallery .shot, .gallery .shot--full, .gallery .shot--inset, .gallery .shot--bleed { width: 100%; max-width: 100%; margin-inline: 0; }
+.gallery .shot img, .gallery .shot--full img, .gallery .shot--bleed img, .gallery .shot--duo img { width: 100%; height: auto; max-height: none; object-fit: contain; }
+.gallery .shot--plan img { width: 100%; max-height: none; }
